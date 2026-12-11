@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEC campus maps · Hawk-Eye</title>
+<meta name="description" content="3D campus maps of the SEC venues where Hawk-Eye runs replay. Choose by school, by sport or by photo location.">
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--o:#FF6600;--o2:rgba(255,102,0,.12);--ink:#0A0A0A;--pr:#12263A;--bg:#F4F4EA;--card:#FFFFF3;--mu:rgba(10,10,10,.66);--fa:rgba(10,10,10,.5);--ln:rgba(10,10,10,.12);--f:'Montserrat','Helvetica Neue',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--f);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(244,244,234,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--ln)}
+header.top .wrap{display:flex;align-items:center;gap:14px;height:64px}
+header.top img{height:30px;width:auto}
+header.top b{font:700 15px/1 var(--f)}
+header.top span{color:var(--mu);font-weight:500;font-size:14px}
+.hero{padding:56px 0 28px}
+.eyebrow{font:800 12px/1 var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--o)}
+h1{font:900 clamp(32px,5.4vw,58px)/1.02 var(--f);letter-spacing:-.02em;margin:14px 0 14px;max-width:16ch}
+.lede{font-size:17px;color:var(--mu);max-width:58ch;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.stat{padding:8px 14px;border:1px solid var(--ln);border-radius:999px;font:600 13px/1 var(--f);color:var(--mu);background:var(--card)}
+.stat b{color:var(--o);font-weight:800}
+.tabs{display:flex;gap:6px;padding:5px;border-radius:16px;background:rgba(10,10,10,.06);width:max-content;max-width:100%;overflow-x:auto;margin:22px 0 24px}
+.tabs button{border:0;background:transparent;padding:11px 18px;border-radius:12px;font:700 14px/1 var(--f);color:var(--mu);white-space:nowrap;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.sc{position:relative;display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:20px;background:var(--card);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.sc.live{grid-column:span 2;border-color:rgba(255,102,0,.45);box-shadow:0 10px 30px rgba(255,102,0,.10)}
+@media(max-width:620px){.sc.live{grid-column:auto}}
+.sc .img{aspect-ratio:16/9;background:#dfe5d2 center/cover no-repeat}
+.sc .ph{aspect-ratio:16/9;display:grid;place-items:center;background:repeating-linear-gradient(135deg,rgba(10,10,10,.035) 0 10px,transparent 10px 20px),#ecece0;color:var(--fa);font:700 12px/1.3 var(--f);letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:0 16px}
+.sc .ph svg{width:30px;height:30px;display:block;margin:0 auto 8px;opacity:.55}
+.sc .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.sc h3{margin:0;font:800 18px/1.2 var(--f)}
+.sc .loc{color:var(--mu);font-size:13px}
+.tag{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:700 11px/1 var(--f);letter-spacing:.04em}
+.tag.ok{background:var(--o2);color:#B34700}
+.tag.ok::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--o)}
+.tag.wait{background:rgba(10,10,10,.06);color:var(--fa)}
+.sc .ven{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.sc .ven span{font:600 12px/1 var(--f);padding:6px 9px;border-radius:8px;background:rgba(10,10,10,.05);color:var(--mu)}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;font:700 14px/1 var(--f);text-decoration:none;border:1px solid var(--ln);background:#fff}
+.btn.pri{background:var(--o);border-color:var(--o);color:var(--ink)}
+.btn:hover{transform:translateY(-1px)}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.sports{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.sports button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:var(--card);font:700 14px/1 var(--f);display:inline-flex;align-items:center;gap:8px}
+.sports button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rows{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:18px;background:var(--card);overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--ln)}
+.row:first-child{border-top:0}
+.row .nm{flex:1}
+.row .nm b{display:block;font:700 15px/1.3 var(--f)}
+.row .nm span{color:var(--mu);font-size:13px}
+.row.wait .nm b{color:var(--fa)}
+.ploc{margin-bottom:28px}
+.ploc h3{display:flex;align-items:baseline;gap:10px;margin:0 0 4px;font:800 18px/1.2 var(--f)}
+.ploc h3 small{font:600 13px/1 var(--f);color:var(--mu)}
+.ploc p{margin:0 0 12px;color:var(--mu);font-size:13px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.th{display:block;text-decoration:none;border-radius:14px;overflow:hidden;border:1px solid var(--ln);background:var(--card)}
+.th img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#ddd}
+.th div{padding:8px 10px 10px;font-size:12px;line-height:1.35;color:var(--mu)}
+.th div b{display:block;color:var(--ink);font:700 12px/1.3 var(--f);margin-bottom:2px}
+.th:hover{border-color:rgba(255,102,0,.6)}
+.note{margin:24px 0 0;padding:14px 16px;border-radius:14px;background:rgba(18,38,58,.06);color:var(--mu);font-size:13px}
+footer{margin:56px 0 0;padding:24px 0 40px;border-top:1px solid var(--ln);color:var(--fa);font-size:12px}
+@media(max-width:620px){.hero{padding:34px 0 14px}.tabs button{padding:11px 12px;font-size:13px}header.top span{display:none}.row{flex-wrap:wrap}.row .acts{width:100%;padding-top:0}.row .acts .btn{flex:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="assets/logo.svg" alt="Hawk-Eye"><b>SEC campus maps</b><span>· replay venues</span></div></header>
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Hawk-Eye replay · SEC</div>
+    <h1>Find every venue we run replay at.</h1>
+    <p class="lede">3D maps of each SEC campus, showing the stadiums, courts and fields, where the hardware is, and how to get there. Pick a school, a sport or a photo location.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Browse by">
+    <button role="tab" aria-selected="true" aria-controls="t-school" id="b-school">By school</button>
+    <button role="tab" aria-selected="false" aria-controls="t-sport" id="b-sport">By sport</button>
+    <button role="tab" aria-selected="false" aria-controls="t-photo" id="b-photo">By photo location</button>
+  </div>
+
+  <section id="t-school" role="tabpanel" aria-labelledby="b-school"><div class="grid" id="schools"></div></section>
+  <section id="t-sport" role="tabpanel" aria-labelledby="b-sport" hidden><div class="sports" id="sportBtns" role="group" aria-label="Sport"></div><div class="rows" id="sportRows"></div></section>
+  <section id="t-photo" role="tabpanel" aria-labelledby="b-photo" hidden><div id="photoLocs"></div></section>
+</main>
+<footer><div class="wrap">Hawk-Eye Innovations · Sony Sports. Maps are drawn from county GIS data and traced from satellite views; sizes are approximate. Photos are from on-site hardware audits.</div></footer>
+<script>
+const SPORTS = ['Baseball', 'Basketball', 'Softball', 'Soccer', 'Volleyball'];
+// all 16 SEC members; a school goes live once its 3D render is in schools/<id>/
+const SCHOOLS = [
+  {id:'alabama', n:'Alabama', u:'University of Alabama', c:'Tuscaloosa, AL'},
+  {id:'arkansas', n:'Arkansas', u:'University of Arkansas', c:'Fayetteville, AR'},
+  {id:'auburn', n:'Auburn', u:'Auburn University', c:'Auburn, AL'},
+  {id:'florida', n:'Florida', u:'University of Florida', c:'Gainesville, FL'},
+  {id:'uga', n:'Georgia', u:'University of Georgia', c:'Athens, GA', live:true, img:'schools/uga/preview.jpg',
+   venues:[{id:'stegeman', n:'Stegeman Coliseum', s:['Basketball','Volleyball']}, {id:'foley', n:'Foley Field', s:['Baseball']}, {id:'turner', n:'Turner Soccer Complex', s:['Soccer']}, {id:'softball', n:'Jack Turner Softball Stadium', s:['Softball']}]},
+  {id:'kentucky', n:'Kentucky', u:'University of Kentucky', c:'Lexington, KY'},
+  {id:'lsu', n:'LSU', u:'Louisiana State University', c:'Baton Rouge, LA'},
+  {id:'olemiss', n:'Ole Miss', u:'University of Mississippi', c:'Oxford, MS'},
+  {id:'msstate', n:'Mississippi State', u:'Mississippi State University', c:'Starkville, MS'},
+  {id:'missouri', n:'Missouri', u:'University of Missouri', c:'Columbia, MO'},
+  {id:'oklahoma', n:'Oklahoma', u:'University of Oklahoma', c:'Norman, OK'},
+  {id:'southcarolina', n:'South Carolina', u:'University of South Carolina', c:'Columbia, SC'},
+  {id:'tennessee', n:'Tennessee', u:'University of Tennessee', c:'Knoxville, TN'},
+  {id:'texas', n:'Texas', u:'University of Texas at Austin', c:'Austin, TX'},
+  {id:'texasam', n:'Texas A&M', u:'Texas A&M University', c:'College Station, TX'},
+  {id:'vanderbilt', n:'Vanderbilt', u:'Vanderbilt University', c:'Nashville, TN'}
+];
+// photo locations per live school (school id → photos)
+const PHOTOS = {uga: [{"n": "IMG_0687", "venue": "sanford", "folder": "On-Site Pictures / Replay Room", "cap": "Door signed for the Hawk-Eye replay and pylon cam room.", "t": "p/IMG_0687_t.jpg", "gps": true}, {"n": "IMG_0688", "venue": "sanford", "folder": "On-Site Pictures / Rack Room", "cap": "Patch panel with ports labelled by sport.", "t": "p/IMG_0688_t.jpg", "gps": true}, {"n": "IMG_0689", "venue": "sanford", "folder": "On-Site Pictures / Rack Room", "cap": "Patch panel, closer view: soccer, volleyball, basketball, softball and baseball labels.", "t": "p/IMG_0689_t.jpg", "gps": true}, {"n": "IMG_0692", "venue": "sanford", "folder": "On-Site Pictures / Rack Room", "cap": "Fibre and cabling inside the rack.", "t": "p/IMG_0692_t.jpg", "gps": true}, {"n": "IMG_0714", "venue": "sanford", "folder": "On-Site Pictures / Replay Room", "cap": "Replay room stations with monitors and PCs.", "t": "p/IMG_0714_t.jpg", "gps": true}, {"n": "IMG_0715", "venue": "sanford", "folder": "On-Site Pictures / Replay Room", "cap": "X-Keys controller at a replay station.", "t": "p/IMG_0715_t.jpg", "gps": true}, {"n": "IMG_0716", "venue": "sanford", "folder": "On-Site Pictures / Rack Room", "cap": "Full server rack, front view.", "t": "p/IMG_0716_t.jpg", "gps": true}, {"n": "IMG_0731", "venue": "sanford", "folder": "On-Site Pictures / Rack Room", "cap": "Media converter shelf in the rack.", "t": "p/IMG_0731_t.jpg", "gps": true}, {"n": "IMG_2166", "venue": "stegeman", "folder": "On-Site Pictures / Volleyball", "cap": "Courtside floor box between two chairs, cable running to the court.", "t": "p/IMG_2166_t.jpg", "gps": false}, {"n": "IMG_2172", "venue": "stegeman", "folder": "On-Site Pictures / Volleyball", "cap": "Net-post camera mounted on the volleyball standard.", "t": "p/IMG_2172_t.jpg", "gps": false}, {"n": "IMG_2176", "venue": "stegeman", "folder": "On-Site Pictures / Volleyball", "cap": "Court edge with the SEC Video Review marker and cable run.", "t": "p/IMG_2176_t.jpg", "gps": false}, {"n": "IMG_2180", "venue": "stegeman", "folder": "On-Site Pictures / Volleyball", "cap": "Floor jacks labelled Far Sideline – Cam 09 and Rt Baseline – Cam 06.", "t": "p/IMG_2180_t.jpg", "gps": false}, {"n": "File_009", "venue": "turner", "folder": "Install Photos", "cap": "Secure keypad door at the soccer complex, from the 2024 install.", "t": "p/File_009_t.jpg", "gps": true}, {"n": "IMG_0681", "venue": "turner", "folder": "On-Site Pictures / Soccer", "cap": "Pole-mounted camera housing beside the pitch.", "t": "p/IMG_0681_t.jpg", "gps": true}, {"n": "IMG_0685", "venue": "turner", "folder": "On-Site Pictures / Soccer", "cap": "Elevated camera housing looking across the pitch.", "t": "p/IMG_0685_t.jpg", "gps": true}, {"n": "IMG_0686", "venue": "turner", "folder": "On-Site Pictures / Soccer", "cap": "The same elevated camera, wider view of its mount.", "t": "p/IMG_0686_t.jpg", "gps": true}, {"n": "IMG_0708", "venue": "turner", "folder": "On-Site Pictures / Soccer", "cap": "Review area case open on its table, monitor showing the SEC Video Center screen.", "t": "p/IMG_0708_t.jpg", "gps": true}, {"n": "IMG_0709", "venue": "turner", "folder": "On-Site Pictures / Soccer", "cap": "Inside the review area case: network and fibre connections.", "t": "p/IMG_0709_t.jpg", "gps": true}, {"n": "IMG_0710", "venue": "turner", "folder": "On-Site Pictures / Soccer", "cap": "Storage room with kit and stacked chairs.", "t": "p/IMG_0710_t.jpg", "gps": true}]};
+const LOC = {'On-Site Pictures / Replay Room':['Sanford Stadium','Replay room'], 'On-Site Pictures / Rack Room':['Sanford Stadium','Rack room'], 'On-Site Pictures / Volleyball':['Stegeman Coliseum','Volleyball court'], 'On-Site Pictures / Soccer':['Turner Soccer Complex','Pitch and review area'], 'Install Photos':['Turner Soccer Complex','2024 install']};
+
+const el = (t, cls, html) => { const e = document.createElement(t); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const map = (s, q) => 'schools/' + s.id + '/' + (q ? '?' + q : '');
+const live = SCHOOLS.filter(s => s.live), nPh = Object.values(PHOTOS).reduce((t, a) => t + a.length, 0);
+document.getElementById('stats').innerHTML = '<span class="stat"><b>' + live.length + '</b> of ' + SCHOOLS.length + ' schools mapped</span><span class="stat"><b>' + live.reduce((t, s) => t + s.venues.length, 0) + '</b> venues</span><span class="stat"><b>' + nPh + '</b> hardware photos</span>';
+const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+
+// by school: live schools first, then the rest alphabetically
+const SG = document.getElementById('schools');
+for (const s of [...live, ...SCHOOLS.filter(s => !s.live)]) {
+  const c = el('article', 'sc' + (s.live ? ' live' : ''));
+  c.innerHTML = (s.live ? '<a class="img" href="' + map(s) + '" style="background-image:url(' + s.img + ')" aria-label="Open the ' + esc(s.n) + ' map"></a>' : '<div class="ph">' + PIN + 'Waiting on 3D render</div>')
+    + '<div class="body"><h3>' + esc(s.n) + '</h3><div class="loc">' + esc(s.u) + ' · ' + esc(s.c) + '</div>'
+    + (s.live ? '<span class="tag ok">3D map ready</span><div class="ven">' + s.venues.map(v => '<span>' + esc(v.n) + '</span>').join('') + '</div>'
+      + '<div class="acts"><a class="btn pri" href="' + map(s) + '">Free roam</a><a class="btn" href="' + map(s, 'tour=1') + '">Guided tour</a></div>'
+      : '<span class="tag wait">Waiting on 3D render</span>')
+    + '</div>';
+  SG.append(c);
+}
+
+// by sport
+let sport = SPORTS[0];
+const SB = document.getElementById('sportBtns'), SR = document.getElementById('sportRows');
+for (const sp of SPORTS) { const b = el('button', '', esc(sp)); b.dataset.s = sp; b.onclick = () => { sport = sp; drawSport(); }; SB.append(b); }
+function drawSport() {
+  SB.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === sport)));
+  SR.innerHTML = '';
+  for (const s of [...live, ...SCHOOLS.filter(s => !s.live)]) {
+    const vs = s.live ? s.venues.filter(v => v.s.includes(sport)) : [];
+    if (s.live && !vs.length) continue;
+    if (s.live) for (const v of vs) { const r = el('div', 'row');
+      r.innerHTML = '<div class="nm"><b>' + esc(v.n) + '</b><span>' + esc(s.n) + ' · ' + esc(s.c) + '</span></div><div class="acts"><a class="btn pri" href="' + map(s, 'sport=' + sport.toLowerCase()) + '">Fly to venue</a><a class="btn" href="' + map(s, 'tour=1') + '">Guided tour</a></div>';
+      SR.append(r); }
+    else { const r = el('div', 'row wait'); r.innerHTML = '<div class="nm"><b>' + esc(s.n) + '</b><span>' + esc(s.c) + '</span></div><span class="tag wait">Waiting on 3D render</span>'; SR.append(r); }
+  }
+}
+drawSport();
+
+// by photo location
+const PL = document.getElementById('photoLocs');
+for (const s of live) {
+  const ps = PHOTOS[s.id] || [], groups = {};
+  for (const p of ps) { const k = p.folder; (groups[k] = groups[k] || []).push(p); }
+  for (const [k, arr] of Object.entries(groups)) {
+    const [venue, spot] = LOC[k] || [k, ''];
+    const g = el('div', 'ploc');
+    g.innerHTML = '<h3>' + esc(venue) + ' <small>' + esc(spot) + ' · ' + esc(s.n) + '</small></h3><p>' + arr.length + ' photo' + (arr.length > 1 ? 's' : '') + (arr.every(p => p.gps) ? ', all placed on the map by the GPS in the photo.' : arr.some(p => p.gps) ? ', mostly placed by GPS.' : ', placed by their folder (no GPS in these files).') + '</p>';
+    const t = el('div', 'thumbs');
+    for (const p of arr) t.append(Object.assign(el('a', 'th', '<img loading="lazy" src="schools/' + s.id + '/' + p.t + '" alt=""><div><b>' + esc(p.n) + '</b>' + esc(p.cap) + '</div>'), {href: map(s, 'photo=' + encodeURIComponent(p.n))}));
+    g.append(t); PL.append(g);
+  }
+}
+PL.append(el('p', 'note', 'Other schools’ photo locations will appear here as their hardware audits and 3D maps are added.'));
+
+// tabs, with the choice kept in the address so it can be shared
+const TABS = ['school', 'sport', 'photo'];
+function tab(k) { TABS.forEach(t => { document.getElementById('b-' + t).setAttribute('aria-selected', String(t === k)); document.getElementById('t-' + t).hidden = t !== k; }); history.replaceState(null, '', '#' + k); }
+TABS.forEach(t => document.getElementById('b-' + t).onclick = () => tab(t));
+document.querySelector('.tabs').addEventListener('keydown', e => { if (!['ArrowLeft','ArrowRight'].includes(e.key)) return; const i = TABS.findIndex(t => document.getElementById('b-' + t).getAttribute('aria-selected') === 'true'), n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length-1)) % TABS.length]; tab(n); document.getElementById('b-' + n).focus(); });
+if (TABS.includes(location.hash.slice(1))) tab(location.hash.slice(1));
+</script>
+</body>
+</html>

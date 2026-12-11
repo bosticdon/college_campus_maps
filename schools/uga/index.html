@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UGA campus map</title>
+<meta name="claude:search" content="A 3D campus map of the University of Georgia with street names and landmarks, showing the venues where Hawk-Eye runs replay for soccer, softball, volleyball, baseball and basketball. Orange pins mark where each on-site hardware photo was taken, using the GPS stored in the photo. Click a venue or pin to see the photo, its time, heading and audit notes. Light Hawk-Eye styling, like an interactive site survey or digital twin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--o:#FF6600;--ink:#0A0A0A;--ink2:#e6e6dc;--p:#0A0A0A;--bg:#F4F4EA;--mu:rgba(10,10,10,.68);--fa:rgba(10,10,10,.52);--ln:rgba(10,10,10,.13);--gl:rgba(255,255,243,.88);--f:'Montserrat','Helvetica Neue',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--p);font:400 15px/1.5 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+.glass{background:var(--gl);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);border:1px solid var(--ln);box-shadow:0 8px 30px rgba(10,10,10,.08)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bar{position:fixed;top:14px;left:14px;right:14px;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:999px;z-index:5}
+#bar svg{height:26px;width:auto;flex:none}
+#bar h1{margin:0;font:700 15px/1.2 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar h1 span{color:var(--mu);font-weight:500}
+#bar .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--ln);font:600 12px/1 var(--f);color:var(--mu);white-space:nowrap}
+.chip b{color:var(--o);font-weight:800}
+a.chip.back{text-decoration:none;color:var(--ink);border-color:rgba(255,102,0,.5)}
+@media(max-width:760px){#bar .chip:not(.back){display:none}#bar h1 span{display:none}}
+</style>
+<canvas id="gl" aria-label="3D map of the UGA campus venues"></canvas>
+<header id="bar" class="glass">
+<svg role="img" aria-label="Hawk-Eye" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1366 677" width="1366" height="677" xmlns:c2pa="http://c2pa.org/manifest"><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiNGQ2NmQ0Yy1hM2MyLTQwMTItOWE5MC1lYWIzNjdhMDlhOWMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaFxPLY71v/PzpWKyYFkxxIUAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowYTQ4ZjdlMi0wOWJjLTRhYTktYTAyYi0zNWY3N2E4ZjE4OTdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoFsGTcGNopcITJwQW+1vhQgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggSqbKYFWan6Bws5/NhjLIjKLHVhRH0TKARQX2aOxdSL6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaM2EhTWZCG6t8de4Er5qdjwAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRNAAAAAAAAAAAAAAAAAGRoYXNoWCCp5Sz8/r6kC+HYeoShDVCyqZfxc8M3suA0ifPXdLSXnGRuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydBiYZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmI0ZDY2ZDRjLWEzYzItNDAxMi05YTkwLWVhYjM2N2EwOWE5Yy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjkxMWQ0NGQ0LTc1MzMtNDFiMy1iYWI1LTUxMmY3NzFmNGRlOXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBKpspgVZqfoHCzn82GMsiMosdWFEfRMoBFBfZo7F1IvqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg5IIhQOZ/rbdZuEkq84v2iOVB8q7xGXn0Y8l4ag6dcz2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggAjkSRClPoOW0D3xLbG1vVhAMVKvRkfnnvT6efm1TU650Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQKlsfN8SeMeeB33iaMFWW3tKko47pv4/kd3iwZ61pvAwZxH0rXK1kWEIRwAaM89d3kVua3M0B4nE0amGyxthrJ8=</c2pa:manifest></metadata><g> <g> <path fill="#FF6600" d="M690,252.4L690,252.4 C689.9,252.4,689.9,252.4,690,252.4c43.6,0,85.8-5.8,126.1-16.5c-18.6-18.1-37.5-34.9-56.7-50.4 C735.9,205.5,712.7,227.7,690,252.4"></path> <path fill="#FF6600" d="M130.4,5.7 c0,0,253.8-22.7,490,179.8c22.9-18.5,46.1-35.1,69.4-50.1C419.5-38.8,130.4,5.7,130.4,5.7"></path> <path fill="#FF6600" d="M620.5,185.4 c-19.2,15.5-38.1,32.3-56.7,50.4c40.2,10.7,82.5,16.5,126.1,16.5c0,0,0.1,0,0.1,0h-0.1C667,227.7,643.8,205.5,620.5,185.4"></path> <path fill="#FF6600" d="M1249.4,5.7 c0,0-289.1-44.5-559.5,129.6c23.3,15,46.6,31.7,69.4,50.1C995.5-17,1249.4,5.7,1249.4,5.7"></path> <rect x="322.2" y="610.3" fill="#000000" width="7" height="65.3"></rect> <polygon fill="#000000" points="407.8,675.6 373.1,623.3 373.1,675.6 366.1,675.6 366.1,610.3 372.7,610.3 407.4,662.5 407.4,610.3 414.4,610.3 414.4,675.6 "></polygon> <polygon fill="#000000" points="493.2,675.6 458.5,623.3 458.5,675.6 451.6,675.6 451.6,610.3 458.2,610.3 492.8,662.5 492.8,610.3 499.8,610.3 499.8,675.6 "></polygon> <path fill="#000000" d="M574.6,669.4 c-4.4,4.4-10.2,6.8-16.7,6.8c-6.5,0-12.3-2.4-16.7-6.8c-6.1-6.1-6.1-12.6-6.1-26.4c0-13.8,0-20.3,6.1-26.4 c4.4-4.4,10.2-6.8,16.7-6.8c6.5,0,12.3,2.4,16.7,6.8c6.1,6.1,6.1,12.6,6.1,26.4C580.8,656.8,580.8,663.2,574.6,669.4 M569.2,620.7 c-2.8-2.9-7-4.7-11.3-4.7c-4.3,0-8.4,1.7-11.3,4.7c-4.1,4.2-4.6,8.6-4.6,22.3c0,13.7,0.5,18.1,4.6,22.3c2.8,2.9,7,4.7,11.3,4.7 c4.3,0,8.4-1.7,11.3-4.7c4.1-4.2,4.6-8.6,4.6-22.3C573.8,629.3,573.3,624.9,569.2,620.7"></path> <polygon fill="#000000" points="635.5,675.6 629.8,675.6 608.4,610.3 615.7,610.3 632.7,663.1 649.6,610.3 657,610.3 "></polygon> <path fill="#000000" d="M720.9,675.6 l-5.2-14.8h-28.5l-5.2,14.8h-7.4l24-65.3h5.9l23.9,65.3H720.9z M701.5,620.3l-12.3,34.5h24.4L701.5,620.3z"></path> <polygon fill="#000000" points="772.9,616.6 772.9,675.6 765.9,675.6 765.9,616.6 747,616.6 747,610.3 791.8,610.3 791.8,616.6 "></polygon> <rect x="824.3" y="610.3" fill="#000000" width="7" height="65.3"></rect> <path fill="#000000" d="M906,669.4 c-4.4,4.4-10.2,6.8-16.7,6.8c-6.5,0-12.3-2.4-16.7-6.8c-6.1-6.1-6.1-12.6-6.1-26.4c0-13.8,0-20.3,6.1-26.4 c4.4-4.4,10.2-6.8,16.7-6.8c6.5,0,12.3,2.4,16.7,6.8c6.1,6.1,6.1,12.6,6.1,26.4C912.2,656.8,912.2,663.2,906,669.4 M900.6,620.7 c-2.8-2.9-7-4.7-11.3-4.7c-4.3,0-8.4,1.7-11.3,4.7c-4.1,4.2-4.6,8.6-4.6,22.3c0,13.7,0.5,18.1,4.6,22.3c2.8,2.9,7,4.7,11.3,4.7 c4.3,0,8.4-1.7,11.3-4.7c4.1-4.2,4.6-8.6,4.6-22.3C905.2,629.3,904.7,624.9,900.6,620.7"></path> <polygon fill="#000000" points="989.1,675.6 954.4,623.3 954.4,675.6 947.5,675.6 947.5,610.3 954.1,610.3 988.7,662.5 988.7,610.3 995.7,610.3 995.7,675.6 "></polygon> <path fill="#000000" d="M1051.2,676.2 c-9.8,0-16.2-2.5-22.4-8.6l4.8-4.8c5.4,5.4,10.5,7.2,17.8,7.2c9.5,0,15.4-4.5,15.4-12.1c0-3.4-1-6.3-3.1-8.2 c-2.1-1.8-3.8-2.4-8.5-3.1l-7.6-1.2c-5.1-0.8-9.2-2.5-12-5c-3.3-2.9-5-7-5-12.2c0-11.1,8-18.4,20.9-18.4c8.3,0,13.8,2.1,19.4,7.2 l-4.5,4.5c-4-3.7-8.3-5.6-15.2-5.6c-8.7,0-13.8,4.9-13.8,12.1c0,3.2,0.9,5.8,2.9,7.5c2,1.7,5.4,3,8.8,3.6l7.2,1.1 c6.1,0.9,9.2,2.2,11.9,4.6c3.6,3,5.5,7.5,5.5,12.9C1073.7,669.1,1064.8,676.2,1051.2,676.2"></path> <polygon fill="#000000" points="154.1,394.7 154.1,538.8 126.5,538.8 126.5,479 27.5,479 27.5,538.8 0,538.8 0,394.7 27.5,394.7 27.5,454.4 126.5,454.4 126.5,394.7 "></polygon> <path fill="#000000" d="M353.4,538.8h-29.8 l-13.3-28.3h-93l-13.3,28.3h-29.8l60.9-130.2c6.3-13.3,17.7-14,28.7-14c11,0,22.4,0.7,28.7,14L353.4,538.8z M299.2,486.6 L269,422.5c-1.2-2.5-2.8-2.6-5.3-2.6c-2.5,0-4,0.1-5.3,2.6l-30.2,64.1L299.2,486.6z"></path> <path fill="#000000" d="M592.1,394.7 c-4.7,13.4-38.4,127.1-39.2,129.1c-2.8,8.5-10.2,15-20.3,15h-12.4c-9.1,0-17.9-4.3-21.4-15.6l-26.7-97.1c-0.7-2.4-0.8-4.4-3.3-4.4 c-2.5,0-2.7,2-3.3,4.4l-26.7,97.1c-3.5,11.2-12.3,15.6-21.4,15.6h-12.4c-10.1,0-17.5-6.5-20.3-15c-0.8-2.1-34.4-115.7-39.2-129.1 H374c7,19.7,34.1,112.9,34.8,115c0.6,1.9,1,3.9,2.5,3.9c0.5,0,1.8,0,2.2,0c1.5,0,2-2.1,2.4-3.6c3.7-11.7,26.7-96.4,26.7-96.4 c4.2-14.9,17.6-17.1,26.3-17.1c8.7,0,22.1,2.2,26.3,17.1c0,0,23,84.7,26.7,96.4c0.5,1.6,0.9,3.6,2.4,3.6c0.5,0,1.8,0,2.2,0 c1.5,0,1.9-2,2.5-3.9c0.7-2.1,27.8-95.3,34.8-115H592.1z"></path> <polygon fill="#000000" points="775.4,538.8 739.4,538.8 675.8,473.7 640.4,504.1 640.4,538.8 612.9,538.8 612.9,394.7 640.4,394.7 640.4,471 729.1,394.7 766.6,394.7 695.2,456.5 "></polygon> <path fill="#000000" d="M891.6,432.5v22h111.7 V479H891.6v22c0,11.7,2.8,13.3,14.5,13.3H1011v24.5H898.7c-21.9,0-34.6-7.1-34.6-34.8v-74.7c0-26.6,11.5-34.8,34.6-34.8H1011v24.5 H906.1C894.8,419.2,891.6,420.5,891.6,432.5"></path> <polygon fill="#000000" points="1128.5,478.1 1128.5,538.8 1100.9,538.8 1100.9,478.1 1026.8,394.7 1060.4,394.7 1114.7,455.5 1169,394.7 1202.7,394.7 "></polygon> <path fill="#000000" d="M1246.6,432.5v22 h111.7V479h-111.7v22c0,11.7,2.8,13.3,14.5,13.3H1366v24.5h-112.3c-21.9,0-34.6-7.1-34.6-34.8v-74.7c0-26.6,11.5-34.8,34.6-34.8 H1366v24.5h-104.9C1249.8,419.2,1246.6,420.5,1246.6,432.5"></path> <rect x="766.5" y="454.7" fill="#000000" width="66.1" height="24"></rect> </g> </g></svg>
+<h1>UGA campus map</h1>
+<div class="sp"></div>
+<span class="chip hide"><b id="nGps">0</b> photos placed by GPS</span>
+<span class="chip"><b id="nAll">0</b> photos</span>
+<button class="tourb" id="tourB">Guided tour</button>
+</header>
+
+<style>
+#rail{position:fixed;left:14px;top:84px;width:290px;max-height:calc(100% - 170px);overflow:auto;border-radius:28px;padding:16px;z-index:4;display:flex;flex-direction:column;gap:6px}
+#rail h2{margin:2px 6px 8px;font:800 22px/1.1 var(--f);letter-spacing:-.015em}
+#rail p.lede{margin:0 6px 10px;color:var(--mu);font-size:13px}
+.vbtn{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;width:100%;padding:12px 14px;border-radius:18px;border:1px solid transparent;background:transparent;transition:background .2s,border-color .2s}
+.vbtn:hover{background:rgba(10,10,10,.05)}
+.vbtn[aria-pressed=true]{background:rgba(255,102,0,.12);border-color:rgba(255,102,0,.55)}
+.vbtn .nm{font:700 15px/1.25 var(--f)}
+.vbtn .ct{font:800 15px/1.25 var(--f);color:var(--o);text-align:right}
+.vbtn .ct.zero{color:var(--fa)}
+.vbtn .sub{grid-column:1/-1;font:500 12px/1.4 var(--f);color:var(--mu)}
+#rail .foot{margin:8px 6px 0;font:500 11.5px/1.45 var(--f);color:var(--fa)}
+@media(max-width:760px){#rail{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:none;flex-direction:row;overflow-x:auto;padding:8px;border-radius:22px;scroll-snap-type:x mandatory}#rail h2,#rail p.lede,#rail .foot,#rail .key{display:none}#vlist{display:flex;gap:4px}.vbtn{flex:0 0 auto;width:auto;min-width:0;scroll-snap-align:start;grid-template-columns:auto auto;padding:10px 14px}.vbtn .sub{display:none}}
+</style>
+<nav id="rail" class="glass" aria-label="Venues">
+<h2>Where Hawk-Eye runs replay.</h2>
+<p class="lede">Pick a venue to fly in. Orange pins sit where each hardware photo was taken.</p>
+<div id="vlist"></div>
+<div class="key" aria-label="Map key"><h3>Map key</h3>
+<p><i class="k-v"></i>Hawk-Eye venue</p><p><i class="k-g"></i>Photo, placed by GPS</p><p><i class="k-f"></i>Photo, placed by folder</p>
+<p><i class="k-p">P</i>Visitor parking</p><p><i class="k-l"></i>Landmark building</p><p><i class="k-s"></i>Street</p></div>
+<p class="foot">Streets, building outlines and landmark positions come from Athens-Clarke County GIS; building heights are estimated. Fields, courts and seating are drawn to standard sizes. Photo pins and headings come from the GPS saved in each photo.</p>
+</nav>
+
+<style>
+.lbl{position:fixed;left:0;top:0;transform:translate(-50%,-100%);pointer-events:auto;z-index:3;border:0;background:none;padding:0;text-align:center;white-space:nowrap}
+.lbl .t{display:block;padding:7px 12px;border-radius:999px;background:rgba(255,255,243,.94);border:1px solid var(--ln);box-shadow:0 2px 10px rgba(10,10,10,.12);font:700 13px/1.2 var(--f)}
+.lbl .s{display:block;margin-top:3px;font:600 11px/1.2 var(--f);color:var(--mu);text-shadow:0 0 4px #F4F4EA,0 0 8px #F4F4EA}
+.lbl.on .t{background:var(--o);color:var(--ink);border-color:var(--o)}
+.pin{position:fixed;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--o);border:2px solid var(--ink);box-shadow:0 0 0 2px rgba(255,102,0,.35),0 4px 14px rgba(0,0,0,.6);z-index:2;padding:0;transition:transform .15s}
+.pin.fold{background:#fff;border:2px dashed var(--o)}
+.pin:hover,.pin.sel{transform:scale(1.35)}
+.pin.sel{box-shadow:0 0 0 4px rgba(255,102,0,.5),0 4px 14px rgba(0,0,0,.6)}
+.st{position:fixed;left:0;top:0;z-index:1;pointer-events:none;white-space:nowrap;font:600 11px/1 var(--f);color:rgba(10,10,10,.62);letter-spacing:.02em;text-shadow:0 0 3px #F4F4EA,0 0 6px #F4F4EA,0 0 10px #F4F4EA}
+.st.maj{font-size:12.5px;font-weight:700;color:rgba(10,10,10,.85)}
+.lm{position:fixed;left:0;top:0;z-index:1;pointer-events:none;display:flex;align-items:center;gap:6px;white-space:nowrap;font:500 11px/1.25 var(--f);color:var(--mu);text-shadow:0 0 3px #F4F4EA,0 0 7px #F4F4EA}
+.lm b{font-weight:700;color:var(--p);font-size:12px}
+.lm i{flex:none;width:12px;height:12px;border-radius:3px;border:2px solid var(--p);background:#fff;font:800 9px/8px var(--f);font-style:normal;text-align:center;color:var(--p)}
+.lm.p i{width:16px;height:16px;border-radius:4px;background:#12263A;border-color:#12263A;color:#FFFFF3;line-height:12px;font-size:11px}
+.cam{position:fixed;left:0;top:0;z-index:2;pointer-events:none;white-space:nowrap;padding:4px 8px;border-radius:999px;background:var(--o);color:var(--ink);font:800 11px/1 var(--f);box-shadow:0 2px 8px rgba(10,10,10,.25)}
+.feat{position:fixed;left:0;top:0;z-index:1;pointer-events:none;white-space:nowrap;padding:3px 8px;border-radius:999px;background:rgba(255,255,243,.92);border:1px solid var(--ln);font:700 11px/1.2 var(--f);color:var(--p)}
+.dist{position:fixed;left:0;top:0;transform:translate(-50%,-50%);font:700 12px/1 var(--f);color:var(--mu);pointer-events:none;z-index:1;white-space:nowrap;text-shadow:0 0 4px #F4F4EA,0 0 8px #F4F4EA}
+#tip{position:fixed;z-index:6;pointer-events:none;padding:6px 10px;border-radius:10px;background:#FFFFF3;border:1px solid var(--ln);box-shadow:0 4px 14px rgba(10,10,10,.15);font:600 12px/1.3 var(--f);display:none;white-space:nowrap}
+#bar .tourb{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--o);color:var(--ink);font:700 13px/1 var(--f);white-space:nowrap}
+.key{margin:10px 6px 0;padding-top:12px;border-top:1px solid var(--ln)}
+.key h3{margin:0 0 8px;font:700 13px/1.2 var(--f)}
+.key p{margin:0 0 6px;display:flex;align-items:center;gap:10px;font:500 12.5px/1.3 var(--f);color:var(--mu)}
+.key i{flex:none;width:18px;height:18px;display:grid;place-items:center;font:800 10px/1 var(--f);font-style:normal}
+.k-v{border-radius:999px;background:var(--o);height:12px!important}
+.k-g{border-radius:50%;background:var(--o);border:2px solid #0a0a0a;width:14px!important;height:14px!important}
+.k-f{border-radius:50%;background:#fff;border:2px dashed var(--o);width:14px!important;height:14px!important}
+.k-p{border-radius:4px;background:#12263A;color:#FFFFF3;width:16px!important;height:16px!important}
+.k-l{border-radius:3px;border:2px solid #0a0a0a;background:#fff;width:12px!important;height:12px!important}
+.k-s{height:5px!important;border-radius:3px;background:#a9a99e}
+#scale{position:fixed;left:322px;bottom:22px;z-index:4;font:700 11px/1 var(--f);color:var(--mu);pointer-events:none}
+#scale i{display:block;height:6px;margin-top:5px;border:2px solid #0a0a0a;border-top:0;opacity:.7}
+#tour{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));border-radius:26px;padding:18px 20px;z-index:7;display:none}
+#tour.open{display:block}
+#tour .tk{margin:0 0 4px;font:700 12px/1.3 var(--f);color:var(--o)}
+#tour h4{margin:0 0 6px;font:800 22px/1.15 var(--f)}
+#tour p{margin:0;font-size:14px;color:var(--mu)}
+#tour .tb{display:flex;gap:8px;margin-top:14px;align-items:center}#tour .tb span{flex:1}
+@media(max-width:760px){#scale{left:16px;bottom:92px}#bar .tourb{padding:0 12px}#tour{bottom:12px}}
+#navc{position:fixed;right:20px;bottom:84px;z-index:4;display:flex;flex-direction:column;border-radius:18px;padding:4px;gap:2px}
+#navc button{width:44px;height:44px;border:0;border-radius:14px;background:transparent;display:grid;place-items:center;font:800 13px/1 var(--f);color:var(--p)}
+#navc button:hover{background:rgba(10,10,10,.06)}
+#hint{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:6;padding:10px 16px;border-radius:999px;font:600 13px/1.3 var(--f);text-align:center;max-width:calc(100% - 24px);transition:opacity .4s}
+#hint.gone{opacity:0;pointer-events:none}
+#hint .hm{display:none}@media(max-width:760px){#hint .hm{display:inline}#hint .hd{display:none}#hint{white-space:nowrap}}
+#compass{position:fixed;right:20px;bottom:20px;width:52px;height:52px;border-radius:50%;z-index:4;display:grid;place-items:center;padding:0}
+#compass svg{width:30px;height:30px}
+@media(max-width:760px){#compass{bottom:96px;right:14px}#navc{right:14px;bottom:156px}#navc button{width:42px;height:40px}#hint{top:76px;font-size:12px}}
+</style>
+<div id="labels"></div>
+<div id="tip"></div>
+<div id="navc" class="glass" role="group" aria-label="Map controls">
+<button id="zIn" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4v12M4 10h12"/></svg></button>
+<button id="zOut" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10h12"/></svg></button>
+<button id="rL" aria-label="Turn left" title="Turn left"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6a6 6 0 1 1-1.5 6"/><path d="M6 2v4h4"/></svg></button>
+<button id="rR" aria-label="Turn right" title="Turn right"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 6a6 6 0 1 0 1.5 6"/><path d="M14 2v4h-4"/></svg></button>
+<button id="tilt" aria-label="Switch between 3D and top-down" title="3D / top-down">3D</button>
+<button id="home" aria-label="Show whole campus" title="Whole campus"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l7-6 7 6v8H3z"/></svg></button>
+</div>
+<div id="hint" class="glass"><span class="hd">Drag to move · Scroll to zoom · Right-drag to turn</span><span class="hm">Drag to move · Pinch to zoom · Twist to turn</span></div>
+<div id="scale" aria-hidden="true"><span id="scaleL"></span><i id="scaleB"></i></div>
+<div id="tour" class="glass" role="dialog" aria-label="Guided tour"><p class="tk" id="tourK"></p><h4 id="tourH"></h4><p id="tourP"></p>
+<div class="tb"><button class="btn" id="tourX">Exit tour</button><span></span><button class="btn" id="tourPrev">Back</button><button class="btn pri" id="tourNext">Next</button></div></div>
+<button id="compass" class="glass" title="Reset view to north"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3l5 12h-10z" fill="#FF6600"/><path d="M15 27l-5-12h10z" fill="rgba(10,10,10,.4)"/><text x="15" y="2.5" text-anchor="middle" font-size="0" fill="#fff">N</text></svg></button>
+
+<style>
+#panel{position:fixed;right:14px;top:84px;bottom:14px;width:380px;border-radius:28px;z-index:4;display:flex;flex-direction:column;overflow:hidden;transform:translateX(calc(100% + 30px));transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+#panel.open{transform:none}
+@media(max-width:760px){body:has(#panel.open) #navc,body:has(#panel.open) #compass,body:has(#panel.open) #scale,body:has(#tour.open) #navc{display:none}}
+#panel .hd{padding:20px 22px 14px;border-bottom:1px solid var(--ln);position:relative}
+#panel .k{font:700 12px/1.3 var(--f);color:var(--o);margin:0 0 6px}
+#panel h3{margin:0;font:800 26px/1.08 var(--f);letter-spacing:-.015em;padding-right:40px}
+#panel .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#panel .x{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:12px;border:1px solid var(--ln);background:transparent;display:grid;place-items:center}
+#panel .bd{overflow:auto;padding:16px 22px 22px;flex:1}
+#panel h4{margin:18px 0 8px;font:700 14px/1.3 var(--f)}
+#panel h4:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.th{aspect-ratio:1;border-radius:14px;overflow:hidden;border:1px solid var(--ln);padding:0;background:var(--ink2);position:relative}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th.fold::after{content:'';position:absolute;right:6px;top:6px;width:10px;height:10px;border-radius:50%;border:2px dashed var(--o);background:#fff}
+.th.gps::after{content:'';position:absolute;right:6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--o);border:2px solid #fff}
+.note{margin:0;padding:10px 0;border-top:1px solid var(--ln);font-size:13.5px;color:var(--mu)}
+.note:first-of-type{border-top:0}
+.note b{color:var(--p);font-weight:700}
+.empty{padding:18px;border-radius:18px;border:1px dashed rgba(10,10,10,.25);color:var(--mu);font-size:13.5px}
+.seg{display:flex;gap:6px;padding:4px;border-radius:16px;border:1px solid var(--ln);background:rgba(10,10,10,.04)}
+.seg button{flex:1;min-height:44px;border-radius:12px;border:0;background:transparent;font:700 14px/1 var(--f);color:var(--mu)}
+.seg button[aria-pressed=true]{background:var(--o);color:var(--ink)}
+.vis{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13.5px}
+.vis dt{color:var(--fa);font-weight:600}.vis dd{margin:0;color:var(--p)}
+.src{margin-top:14px;font:500 11.5px/1.45 var(--f);color:var(--fa)}
+@media(max-width:760px){#panel{left:10px;right:10px;width:auto;top:auto;height:52%;bottom:10px;transform:translateY(calc(100% + 30px))}}
+</style>
+<aside id="panel" class="glass" aria-live="polite">
+<div class="hd"><p class="k" id="pk"></p><h3 id="ph"></h3><div class="tags" id="pt"></div>
+<button class="x" id="pclose" aria-label="Close panel"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+<div class="bd" id="pb"></div>
+</aside>
+
+<style>
+#lb{position:fixed;inset:0;z-index:9;background:rgba(20,20,20,.55);display:none;align-items:center;justify-content:center;padding:24px}
+#lb.open{display:flex}
+#lb .box{width:min(1100px,100%);max-height:100%;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;border-radius:28px;overflow:hidden}
+#lb .img{background:#1a1a1a;display:grid;place-items:center;min-height:300px;max-height:calc(100vh - 48px)}
+#lb .img img{max-width:100%;max-height:calc(100vh - 48px);display:block}
+#lb .meta{padding:22px;overflow:auto;max-height:calc(100vh - 48px)}
+#lb h5{margin:0 0 6px;font:800 20px/1.15 var(--f)}
+#lb .cap{margin:0 0 16px;color:var(--mu);font-size:14px}
+#lb dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13px}
+#lb dt{color:var(--fa);font-weight:600}
+#lb dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+#lb .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--ln);background:rgba(10,10,10,.05);font:600 13.5px/1 var(--f);text-decoration:none;color:var(--p)}
+.btn.pri{background:var(--o);border-color:var(--o);color:var(--ink)}
+#lb .x{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:14px}
+@media(max-width:760px){#lb{padding:10px}#lb .box{grid-template-columns:1fr;overflow:auto}#lb .img,#lb .img img{max-height:55vh}#lb .meta{max-height:none}}
+</style>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Photo">
+<button class="btn x" id="lbx" aria-label="Close photo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+<div class="box glass"><div class="img"><img id="lbi" alt=""></div><div class="meta" id="lbm"></div></div>
+</div>
+
+<script>
+{
+const PHOTOS = [{"n": "IMG_0687", "id": "1n0ka0XejGoE3GbETYwm-IFeCuoLbHfry", "venue": "sanford", "folder": "On-Site Pictures / Replay Room", "lat": 33.94942222222222, "lon": -83.37482499999999, "dir": 59.3, "dt": "2025:06:03 11:31:55", "model": "iPhone 16 Pro Max", "cap": "Door signed for the Hawk-Eye replay and pylon cam room.", "src": "p/IMG_0687.jpg", "t": "p/IMG_0687_t.jpg"}, {"n": "IMG_0688", "id": "1jQTogLvDps_u2zaDLVMH89ThTnOwDaoO", "venue": "sanford", "folder": "On-Site Pictures / Rack Room", "lat": 33.94902777777777, "lon": -83.37241388888889, "dir": 267.2, "dt": "2025:06:03 12:06:41", "model": "iPhone 16 Pro Max", "cap": "Patch panel with ports labelled by sport.", "src": "p/IMG_0688.jpg", "t": "p/IMG_0688_t.jpg"}, {"n": "IMG_0689", "id": "15-XYEwScACQbiLtqYbv8grztvXgpK-TV", "venue": "sanford", "folder": "On-Site Pictures / Rack Room", "lat": 33.94898333333333, "lon": -83.37233055555555, "dir": 304.1, "dt": "2025:06:03 12:27:38", "model": "iPhone 16 Pro Max", "cap": "Patch panel, closer view: soccer, volleyball, basketball, softball and baseball labels.", "src": "p/IMG_0689.jpg", "t": "p/IMG_0689_t.jpg"}, {"n": "IMG_0692", "id": "1hW3dCKm6TaVOE8iM0j0Nr3E79m5YEbJQ", "venue": "sanford", "folder": "On-Site Pictures / Rack Room", "lat": 33.94908611111111, "lon": -83.37246666666665, "dir": 266.7, "dt": "2025:06:03 12:58:47", "model": "iPhone 16 Pro Max", "cap": "Fibre and cabling inside the rack.", "src": "p/IMG_0692.jpg", "t": "p/IMG_0692_t.jpg"}, {"n": "IMG_0714", "id": "1zklecirwgay5YvGsVARXZa5H4kH0pxsa", "venue": "sanford", "folder": "On-Site Pictures / Replay Room", "lat": 33.94959166666666, "lon": -83.374725, "dir": 212.9, "dt": "2025:06:04 09:03:19", "model": "iPhone 16 Pro Max", "cap": "Replay room stations with monitors and PCs.", "src": "p/IMG_0714.jpg", "t": "p/IMG_0714_t.jpg"}, {"n": "IMG_0715", "id": "1fBmabzuKMFpE7QUXKO784mbo0Sty2PiU", "venue": "sanford", "folder": "On-Site Pictures / Replay Room", "lat": 33.94958055555555, "lon": -83.37471666666666, "dir": 206.2, "dt": "2025:06:04 09:03:30", "model": "iPhone 16 Pro Max", "cap": "X-Keys controller at a replay station.", "src": "p/IMG_0715.jpg", "t": "p/IMG_0715_t.jpg"}, {"n": "IMG_0716", "id": "132csrELzkjDNcKQDQ_YjjqiHHLmANIoc", "venue": "sanford", "folder": "On-Site Pictures / Rack Room", "lat": 33.949077777777774, "lon": -83.37249722222222, "dir": 240.5, "dt": "2025:06:04 09:25:01", "model": "iPhone 16 Pro Max", "cap": "Full server rack, front view.", "src": "p/IMG_0716.jpg", "t": "p/IMG_0716_t.jpg"}, {"n": "IMG_0731", "id": "1kblrpFoNy0Jg8TaS4NT5MjK8NqP630wV", "venue": "sanford", "folder": "On-Site Pictures / Rack Room", "lat": 33.94898333333333, "lon": -83.37239722222222, "dir": 321.7, "dt": "2025:06:04 14:04:43", "model": "iPhone 16 Pro Max", "cap": "Media converter shelf in the rack.", "src": "p/IMG_0731.jpg", "t": "p/IMG_0731_t.jpg"}, {"n": "IMG_2166", "id": "1vRPTCadEdjNscaTiF-el8QKo_tQT2OUl", "venue": "stegeman", "folder": "On-Site Pictures / Volleyball", "lat": null, "lon": null, "dir": null, "dt": null, "model": null, "cap": "Courtside floor box between two chairs, cable running to the court.", "src": "p/IMG_2166.jpg", "t": "p/IMG_2166_t.jpg"}, {"n": "IMG_2172", "id": "1CTzUcqogqqB9at6_5HWo8nGWaYMcS3Hk", "venue": "stegeman", "folder": "On-Site Pictures / Volleyball", "lat": null, "lon": null, "dir": null, "dt": null, "model": null, "cap": "Net-post camera mounted on the volleyball standard.", "src": "p/IMG_2172.jpg", "t": "p/IMG_2172_t.jpg"}, {"n": "IMG_2176", "id": "1ADcwjPoQprv869lM2LRLrJ7bNkDYEBj7", "venue": "stegeman", "folder": "On-Site Pictures / Volleyball", "lat": null, "lon": null, "dir": null, "dt": null, "model": null, "cap": "Court edge with the SEC Video Review marker and cable run.", "src": "p/IMG_2176.jpg", "t": "p/IMG_2176_t.jpg"}, {"n": "IMG_2180", "id": "1bYdSwzwUeILNMhuS5BZwAgXBepCJshKv", "venue": "stegeman", "folder": "On-Site Pictures / Volleyball", "lat": null, "lon": null, "dir": null, "dt": null, "model": null, "cap": "Floor jacks labelled Far Sideline – Cam 09 and Rt Baseline – Cam 06.", "src": "p/IMG_2180.jpg", "t": "p/IMG_2180_t.jpg"}, {"n": "File_009", "id": "1Hu7veuNjI2EiP6Mh2hwlyAPvo8TZp7F5", "venue": "turner", "folder": "Install Photos", "lat": 33.91093333, "lon": -83.379975, "dir": 348.7, "dt": "2024:05:07 09:34:53", "model": "iPhone 13 Pro", "cap": "Secure keypad door at the soccer complex, from the 2024 install.", "src": "p/File_009.jpg", "t": "p/File_009_t.jpg"}, {"n": "IMG_0681", "id": "19Cj6LDWzBlYsnd1f8Q7hZTGwjixhQnLE", "venue": "turner", "folder": "On-Site Pictures / Soccer", "lat": 33.91085555555556, "lon": -83.38110277777777, "dir": 303.3, "dt": "2025:06:03 10:25:52", "model": "iPhone 16 Pro Max", "cap": "Pole-mounted camera housing beside the pitch.", "src": "p/IMG_0681.jpg", "t": "p/IMG_0681_t.jpg"}, {"n": "IMG_0685", "id": "1LXYLJ-D1PIErUphnEGfUrtDPZLfQ99RA", "venue": "turner", "folder": "On-Site Pictures / Soccer", "lat": 33.91062222222222, "lon": -83.38033333333333, "dir": 272.3, "dt": "2025:06:03 11:05:40", "model": "iPhone 16 Pro Max", "cap": "Elevated camera housing looking across the pitch.", "src": "p/IMG_0685.jpg", "t": "p/IMG_0685_t.jpg"}, {"n": "IMG_0686", "id": "1VLUTv7PUqGp3Vb9eNzYDoBt3JsmIyvSj", "venue": "turner", "folder": "On-Site Pictures / Soccer", "lat": 33.910605555555556, "lon": -83.3803111111111, "dir": 269.6, "dt": "2025:06:03 11:05:42", "model": "iPhone 16 Pro Max", "cap": "The same elevated camera, wider view of its mount.", "src": "p/IMG_0686.jpg", "t": "p/IMG_0686_t.jpg"}, {"n": "IMG_0708", "id": "170SHrWyzvj7UxlHPkDISsPOdbdOGejQC", "venue": "turner", "folder": "On-Site Pictures / Soccer", "lat": 33.91006111111111, "lon": -83.38095833333333, "dir": 202.2, "dt": "2025:06:03 15:08:54", "model": "iPhone 16 Pro Max", "cap": "Review area case open on its table, monitor showing the SEC Video Center screen.", "src": "p/IMG_0708.jpg", "t": "p/IMG_0708_t.jpg"}, {"n": "IMG_0709", "id": "17bxgWgGTSsS5Pry3SSy9WL68K1Wjf92M", "venue": "turner", "folder": "On-Site Pictures / Soccer", "lat": 33.91081944444444, "lon": -83.38092777777777, "dir": 259.8, "dt": "2025:06:03 15:11:13", "model": "iPhone 16 Pro Max", "cap": "Inside the review area case: network and fibre connections.", "src": "p/IMG_0709.jpg", "t": "p/IMG_0709_t.jpg"}, {"n": "IMG_0710", "id": "1SQMJI4NKoYZeLA5-XdCSbHimM3JP1Cqc", "venue": "turner", "folder": "On-Site Pictures / Soccer", "lat": 33.910827777777776, "lon": -83.38096666666667, "dir": 112.2, "dt": "2025:06:03 15:21:15", "model": "iPhone 16 Pro Max", "cap": "Storage room with kit and stacked chairs.", "src": "p/IMG_0710.jpg", "t": "p/IMG_0710_t.jpg"}];
+// Street centrelines: Athens-Clarke County GIS road centreline layer (lon, lat), lightly thinned.
+const STREETS = [
+ {n:'S Lumpkin St', m:1, p:[[-83.37648,33.95535],[-83.37653,33.95298],[-83.37672,33.95215],[-83.37697,33.95132],[-83.37716,33.95057],[-83.37740,33.94978],[-83.37762,33.94906],[-83.37788,33.94820],[-83.37810,33.94746],[-83.37834,33.94667],[-83.37856,33.94593],[-83.37875,33.94545],[-83.37898,33.94515],[-83.37927,33.94492],[-83.38000,33.94454],[-83.38140,33.94384],[-83.38323,33.94292],[-83.38402,33.94253],[-83.38466,33.94221],[-83.38515,33.94193],[-83.38540,33.94169],[-83.38565,33.94122],[-83.38638,33.93964]]},
+ {n:'Sanford Dr', m:0, p:[[-83.37461,33.95286],[-83.37444,33.95200],[-83.37432,33.95166],[-83.37417,33.95112],[-83.37423,33.95068],[-83.37455,33.95006],[-83.37480,33.94963],[-83.37509,33.94937],[-83.37545,33.94920],[-83.37574,33.94908],[-83.37633,33.94906],[-83.37662,33.94900],[-83.37684,33.94872],[-83.37695,33.94840],[-83.37689,33.94814],[-83.37648,33.94760],[-83.37611,33.94709],[-83.37618,33.94667],[-83.37643,33.94578],[-83.37664,33.94512],[-83.37690,33.94460],[-83.37719,33.94426],[-83.37791,33.94379],[-83.37808,33.94371],[-83.37858,33.94363],[-83.37897,33.94339],[-83.37921,33.94311]]},
+ {n:'Field St', m:0, p:[[-83.37151,33.94674],[-83.37190,33.94673],[-83.37212,33.94695],[-83.37200,33.94745],[-83.37214,33.94795],[-83.37226,33.94828],[-83.37250,33.94853],[-83.37324,33.94871],[-83.37410,33.94893],[-83.37462,33.94905],[-83.37536,33.94906],[-83.37574,33.94908]]},
+ {n:'E Campus Rd', m:1, p:[[-83.37152,33.95302],[-83.37157,33.95233],[-83.37144,33.95180],[-83.37133,33.95139],[-83.37146,33.95086],[-83.37174,33.95029],[-83.37197,33.94981],[-83.37208,33.94918],[-83.37196,33.94844],[-83.37175,33.94760],[-83.37151,33.94674],[-83.37115,33.94539],[-83.37087,33.94442],[-83.37073,33.94369],[-83.37074,33.94304],[-83.37090,33.94238],[-83.37104,33.94202],[-83.37125,33.94162],[-83.37175,33.94092],[-83.37217,33.94035],[-83.37264,33.93969],[-83.37297,33.93891],[-83.37316,33.93795],[-83.37338,33.93663],[-83.37360,33.93541],[-83.37404,33.93453],[-83.37449,33.93402],[-83.37574,33.93281],[-83.37690,33.93176],[-83.37820,33.93119],[-83.38052,33.93068],[-83.38125,33.93051]]},
+ {n:'Carlton St', m:0, p:[[-83.37927,33.94492],[-83.37889,33.94450],[-83.37838,33.94398],[-83.37808,33.94371],[-83.37743,33.94304],[-83.37691,33.94252],[-83.37647,33.94220],[-83.37580,33.94199],[-83.37475,33.94178],[-83.37388,33.94159],[-83.37309,33.94137],[-83.37243,33.94116],[-83.37175,33.94092],[-83.37122,33.94074],[-83.37087,33.94056],[-83.37059,33.94031],[-83.37054,33.94005],[-83.37056,33.93990],[-83.37089,33.93960],[-83.37166,33.93953],[-83.37208,33.93932],[-83.37233,33.93866],[-83.37257,33.93771],[-83.37252,33.93723],[-83.37222,33.93690],[-83.37133,33.93670],[-83.37034,33.93663],[-83.36979,33.93642],[-83.36968,33.93610],[-83.37003,33.93548],[-83.37056,33.93470]]},
+ {n:'Smith St', m:0, p:[[-83.38017,33.94445],[-83.37988,33.94403],[-83.37952,33.94352],[-83.37921,33.94311],[-83.37875,33.94246],[-83.37843,33.94204],[-83.37828,33.94188],[-83.37785,33.94177],[-83.37741,33.94171],[-83.37707,33.94181],[-83.37647,33.94220]]},
+ {n:'Rutherford St', m:0, p:[[-83.37875,33.94246],[-83.37951,33.94205],[-83.38022,33.94168],[-83.38090,33.94138],[-83.38150,33.94115],[-83.38235,33.94093],[-83.38306,33.94076],[-83.38329,33.94079],[-83.38368,33.94121],[-83.38413,33.94169],[-83.38466,33.94221],[-83.38512,33.94252],[-83.38561,33.94290],[-83.38596,33.94308],[-83.38704,33.94316],[-83.38780,33.94319],[-83.38923,33.94311],[-83.39075,33.94303]]},
+ {n:'Pinecrest Dr', m:0, p:[[-83.38323,33.94292],[-83.38288,33.94255],[-83.38248,33.94214],[-83.38203,33.94170],[-83.38174,33.94140],[-83.38150,33.94115],[-83.38124,33.94087],[-83.38113,33.94064],[-83.38105,33.94030],[-83.38094,33.93957],[-83.38089,33.93881],[-83.38084,33.93806],[-83.38074,33.93623],[-83.38061,33.93449],[-83.38046,33.93265],[-83.38041,33.93196]]},
+ {n:'Baxter St', m:0, p:[[-83.37697,33.95132],[-83.37768,33.95146],[-83.37804,33.95147],[-83.37867,33.95132],[-83.37914,33.95123],[-83.38095,33.95078],[-83.38239,33.95043],[-83.38377,33.95011],[-83.38510,33.94979],[-83.38646,33.94946]]},
+ {n:'S Milledge Ave', m:1, p:[[-83.38754,33.94802],[-83.38774,33.94603],[-83.38785,33.94479],[-83.38786,33.94418],[-83.38780,33.94319],[-83.38773,33.94196],[-83.38754,33.94120],[-83.38739,33.94058],[-83.38720,33.94011],[-83.38678,33.93946],[-83.38624,33.93864],[-83.38559,33.93807],[-83.38464,33.93732],[-83.38393,33.93668],[-83.38366,33.93612],[-83.38327,33.93490],[-83.38283,33.93352],[-83.38231,33.93224],[-83.38208,33.93177],[-83.38125,33.93051],[-83.38057,33.92953],[-83.37987,33.92855],[-83.37920,33.92750],[-83.37872,33.92614],[-83.37856,33.92484],[-83.37839,33.92298],[-83.37820,33.92101],[-83.37805,33.91960],[-83.37796,33.91871],[-83.37777,33.91668],[-83.37785,33.91508],[-83.37790,33.91422],[-83.37800,33.91275],[-83.37802,33.91229],[-83.37797,33.91163],[-83.37786,33.91116],[-83.37768,33.91073],[-83.37738,33.91023],[-83.37707,33.90972],[-83.37660,33.90896],[-83.37508,33.90648]]},
+ {n:'Will Hunter Rd', m:0, p:[[-83.37802,33.91229],[-83.37867,33.91239],[-83.37919,33.91251],[-83.37975,33.91269],[-83.38037,33.91296],[-83.38078,33.91312],[-83.38127,33.91325],[-83.38150,33.91343],[-83.38186,33.91377],[-83.38241,33.91406],[-83.38312,33.91442],[-83.38371,33.91473],[-83.38443,33.91517],[-83.38510,33.91564],[-83.38571,33.91607],[-83.38613,33.91622],[-83.38673,33.91592],[-83.38766,33.91551],[-83.38830,33.91529]]}
+];
+// Landmarks: Athens-Clarke County address points for each building's street address.
+const LANDMARKS = [
+ {n:'Tate Student Center', a:'45 Baxter St', lat:33.95043, lon:-83.37501, k:'b'},
+ {n:'Georgia Center & Hotel', a:'1197 S Lumpkin St', lat:33.94474, lon:-83.37765, k:'b'},
+ {n:'Butts-Mehre Heritage Hall', a:'1 Selig Cir · athletics HQ', lat:33.94218, lon:-83.38148, k:'b'},
+ {n:'Carlton Street Deck', a:'125 Smith St · visitor parking', lat:33.94121, lon:-83.37795, k:'p'},
+ {n:'Ramsey Student Center', a:'330 River Rd', lat:33.93774, lon:-83.37136, k:'b'}
+];
+// Building footprints: Athens-Clarke County GIS "Building Footprint" layer (lon,lat rings), simplified ~5 m.
+const BLD = [
+// tile A (Sanford / Tate / east campus)
+"-83.37543,33.95038 -83.3754,33.95051 -83.37531,33.95049 -83.37521,33.95082 -83.37514,33.95086 -83.37489,33.95081 -83.37485,33.95075 -83.3749,33.9506 -83.37453,33.95051 -83.37456,33.9504 -83.37466,33.95039 -83.37475,33.95007 -83.37515,33.95019 -83.37525,33.95013 -83.37536,33.95015 -83.37542,33.95021 -83.37538,33.95037",
+"-83.37516,33.95125 -83.37514,33.95132 -83.37505,33.9513 -83.375,33.95145 -83.37509,33.95147 -83.37506,33.95154 -83.37501,33.95161 -83.37492,33.95162 -83.37479,33.95197 -83.37472,33.95195 -83.37474,33.95191 -83.37458,33.95187 -83.3745,33.95149 -83.37461,33.95117 -83.37447,33.95116 -83.3745,33.95108 -83.37463,33.95112 -83.37466,33.95103 -83.37477,33.95106 -83.37502,33.95113 -83.37508,33.95123",
+"-83.37549,33.9506 -83.37529,33.95055 -83.37531,33.95049 -83.3754,33.95051 -83.37543,33.95041 -83.37561,33.95045 -83.37565,33.95032 -83.37603,33.95039 -83.37591,33.95075 -83.37598,33.9508 -83.37589,33.95099 -83.37539,33.95087",
+"-83.37504,33.94869 -83.37504,33.94856 -83.37578,33.94855 -83.37578,33.94888 -83.37504,33.94889",
+"-83.37178,33.95188 -83.37163,33.95147 -83.37194,33.95139 -83.37198,33.95151 -83.37178,33.95156 -83.37186,33.95179 -83.37189,33.95186 -83.37209,33.95181 -83.37213,33.95192 -83.37181,33.952",
+"-83.37235,33.95129 -83.3722,33.95085 -83.37234,33.95081 -83.37244,33.95108 -83.37261,33.95104 -83.3727,33.95096 -83.37283,33.95099 -83.37299,33.95094 -83.37296,33.95085 -83.37311,33.95082 -83.37321,33.95108 -83.37299,33.95109 -83.37277,33.9512 -83.37266,33.95116",
+"-83.3727,33.95284 -83.37253,33.95238 -83.37317,33.95224 -83.37323,33.9521 -83.37335,33.95207 -83.37346,33.95214 -83.37347,33.95219 -83.37373,33.95213 -83.37367,33.95194 -83.37413,33.95183 -83.3743,33.95224 -83.37434,33.95223 -83.37436,33.9524 -83.37372,33.95255 -83.37376,33.95266 -83.37364,33.95267 -83.3736,33.95274 -83.37333,33.95276 -83.3733,33.9527",
+"-83.37587,33.9484 -83.37583,33.94839 -83.37586,33.94834 -83.37586,33.94783 -83.37604,33.94783 -83.37604,33.94772 -83.37612,33.94772 -83.37612,33.94783 -83.3763,33.94783 -83.3763,33.94818 -83.37644,33.94818 -83.37643,33.94849 -83.37633,33.94849 -83.37633,33.94856 -83.37612,33.94856 -83.37612,33.94841",
+"-83.37232,33.95175 -83.37221,33.95145 -83.37206,33.95149 -83.37202,33.9514 -83.37231,33.95133 -83.37248,33.95181 -83.3722,33.95188 -83.37216,33.95179",
+"-83.37382,33.95143 -83.37345,33.95154 -83.37331,33.95127 -83.37335,33.95126 -83.3733,33.95112 -83.37372,33.95102 -83.37376,33.9511 -83.37386,33.95108 -83.3739,33.95114 -83.37395,33.95113 -83.374,33.95119 -83.37392,33.95121 -83.37394,33.95131 -83.37384,33.95134 -83.37387,33.95142",
+"-83.37369,33.94834 -83.37394,33.94834 -83.37394,33.94843 -83.37399,33.94843 -83.37399,33.94838 -83.37415,33.94838 -83.37415,33.94831 -83.37399,33.94831 -83.37399,33.94811 -83.37422,33.9481 -83.37419,33.94838 -83.37466,33.94838 -83.37466,33.94843 -83.37475,33.94843 -83.37475,33.94802 -83.37491,33.94802 -83.37492,33.94851 -83.37475,33.94851 -83.37473,33.94847 -83.37473,33.94859 -83.37423,33.94859 -83.37423,33.94865 -83.37469,33.94865 -83.37469,33.94884 -83.3742,33.94885 -83.37419,33.94859 -83.3741,33.94859 -83.37414,33.9487 -83.37366,33.94871 -83.37366,33.94859 -83.37379,33.94859 -83.37379,33.94848 -83.37353,33.94849 -83.37353,33.94842 -83.37343,33.94842 -83.37343,33.94812 -83.37355,33.94812 -83.37353,33.94834",
+"-83.37408,33.94766 -83.37339,33.94751 -83.37346,33.94731 -83.37431,33.9475 -83.37424,33.94771",
+"-83.37245,33.94833 -83.37247,33.94767 -83.37238,33.94767 -83.37239,33.94801 -83.37222,33.94801 -83.37221,33.94755 -83.37209,33.94755 -83.37209,33.9475 -83.37267,33.94749 -83.37268,33.94816 -83.37306,33.94816 -83.37306,33.94797 -83.37288,33.94797 -83.37287,33.94766 -83.37317,33.94767 -83.37318,33.94816 -83.37325,33.94816 -83.37325,33.94833 -83.37334,33.94833 -83.37334,33.94848 -83.37309,33.94849 -83.37308,33.94837 -83.37245,33.94841",
+"S-83.37341,33.95084 -83.37277,33.95067 -83.37221,33.95035 -83.37214,33.95041 -83.37205,33.95037 -83.37195,33.95024 -83.37206,33.95017 -83.37197,33.95005 -83.37209,33.94998 -83.37206,33.94976 -83.37223,33.94942 -83.37218,33.9494 -83.37217,33.9488 -83.37252,33.94861 -83.37276,33.94866 -83.37275,33.94883 -83.37309,33.9488 -83.3731,33.94874 -83.37372,33.94894 -83.37375,33.94889 -83.37384,33.94892 -83.3738,33.94898 -83.37387,33.94893 -83.37395,33.94898 -83.37392,33.94903 -83.37398,33.94906 -83.37404,33.94899 -83.37411,33.94903 -83.37408,33.94907 -83.37439,33.94924 -83.37444,33.94929 -83.37439,33.94933 -83.37454,33.94945 -83.37438,33.94957 -83.37442,33.94984 -83.37408,33.95042 -83.3739,33.95057 -83.37402,33.95081 -83.37377,33.95081 -83.37377,33.95088",
+"-83.37013,33.95301 -83.36993,33.95304 -83.36953,33.95162 -83.36994,33.95149 -83.37006,33.95156 -83.37004,33.95149 -83.37013,33.95149 -83.3703,33.95216 -83.37022,33.95221 -83.37026,33.95236 -83.37043,33.95235 -83.37039,33.95231 -83.37044,33.95197 -83.3704,33.95197 -83.37049,33.95135 -83.37072,33.95135 -83.37057,33.95189 -83.37058,33.95249 -83.37025,33.95254 -83.37022,33.95245 -83.37009,33.95248 -83.37011,33.95256 -83.37,33.95257",
+// tile B (Lumpkin / Baxter west)
+"-83.37934,33.95069 -83.37925,33.9507 -83.37903,33.9505 -83.37912,33.95044 -83.37898,33.95031 -83.37918,33.95017 -83.37931,33.9503 -83.37939,33.95024 -83.37979,33.95062 -83.37949,33.95084",
+"-83.37986,33.95119 -83.37995,33.95116 -83.38013,33.9515 -83.38004,33.95154",
+"-83.38157,33.9503 -83.38151,33.95011 -83.38141,33.95013 -83.38138,33.95005 -83.38098,33.95013 -83.38097,33.95005 -83.38135,33.94996 -83.38132,33.94987 -83.38139,33.94986 -83.38124,33.94959 -83.38152,33.94952 -83.38162,33.9497 -83.38151,33.94971 -83.38156,33.94985 -83.38208,33.94984 -83.38169,33.94997 -83.38172,33.95006 -83.38163,33.95008 -83.38173,33.95045 -83.38162,33.95046",
+"-83.37511,33.95211 -83.37514,33.952 -83.37506,33.95193 -83.37535,33.95128 -83.376,33.95153 -83.37624,33.95158 -83.37627,33.95148 -83.37654,33.95152 -83.3764,33.952 -83.37618,33.95195 -83.37621,33.95183 -83.37581,33.9518 -83.37547,33.95168 -83.37534,33.95216",
+"-83.38213,33.95124 -83.38222,33.95146 -83.38206,33.9515 -83.38197,33.95123",
+"-83.38244,33.95213 -83.38252,33.95231 -83.38236,33.95234 -83.38228,33.95207 -83.38243,33.95204",
+"-83.37782,33.95203 -83.37766,33.95208 -83.37768,33.95163 -83.37784,33.95163",
+"-83.38105,33.95202 -83.38102,33.95169 -83.38112,33.95168 -83.38116,33.95206",
+"-83.38133,33.95095 -83.3816,33.95088 -83.38163,33.95097 -83.38136,33.95104",
+"-83.38129,33.94927 -83.38163,33.94923 -83.38158,33.94913 -83.38152,33.94917 -83.38151,33.94911 -83.38157,33.94911 -83.38147,33.94846 -83.38203,33.94839 -83.38204,33.94846 -83.38209,33.94841 -83.3821,33.94848 -83.38204,33.94849 -83.38215,33.94915 -83.38169,33.9492 -83.3817,33.94927",
+"-83.38012,33.95113 -83.38021,33.95109 -83.38039,33.95143 -83.38029,33.95146",
+"-83.37772,33.94961 -83.37801,33.94937 -83.37805,33.94941 -83.37834,33.9492 -83.37839,33.94925 -83.37807,33.94955 -83.37783,33.94967",
+"-83.37988,33.94866 -83.37982,33.94893 -83.37915,33.9487 -83.37932,33.94846",
+"-83.37848,33.94988 -83.37887,33.9496 -83.37894,33.94966 -83.3785,33.95001 -83.37822,33.94975 -83.37829,33.94971",
+"-83.38353,33.95164 -83.38293,33.95168 -83.38292,33.95158 -83.38355,33.95153",
+"-83.38066,33.95101 -83.38075,33.95097 -83.38097,33.95128 -83.38088,33.95132",
+"-83.38264,33.94976 -83.38269,33.94969 -83.38245,33.94967 -83.3824,33.94952 -83.38248,33.94942 -83.38263,33.94939 -83.38278,33.94955 -83.38285,33.94954 -83.38279,33.94936 -83.38285,33.94934 -83.383,33.9496 -83.3831,33.94965 -83.3834,33.94958 -83.38346,33.94966 -83.38313,33.94975 -83.38315,33.94981 -83.38307,33.94982 -83.38316,33.95008 -83.38309,33.95009 -83.38286,33.94981 -83.38251,33.94985 -83.3825,33.9498",
+"-83.38041,33.95044 -83.38007,33.95013 -83.37999,33.9502 -83.37977,33.94999 -83.37984,33.9499 -83.37962,33.95003 -83.37952,33.94998 -83.38008,33.94957 -83.38013,33.94966 -83.37993,33.94982 -83.37998,33.94987 -83.38008,33.9498 -83.3803,33.95001 -83.38024,33.95006 -83.38033,33.95021 -83.38053,33.95041",
+"-83.38286,33.95048 -83.38292,33.95067 -83.38282,33.95067 -83.38292,33.95089 -83.3827,33.95095 -83.38256,33.95055",
+"-83.38001,33.95215 -83.3801,33.95174 -83.3802,33.95176 -83.38011,33.95216",
+"-83.37839,33.94915 -83.37844,33.94907 -83.37796,33.94894 -83.37796,33.94887 -83.37833,33.94889 -83.37861,33.94901 -83.37859,33.94911",
+"-83.38045,33.95223 -83.38035,33.95223 -83.38035,33.95185 -83.38045,33.95185",
+"-83.37871,33.95058 -83.37884,33.9509 -83.37879,33.95091 -83.37884,33.95112 -83.37878,33.95113 -83.37862,33.95087 -83.37867,33.95085 -83.37859,33.95061",
+"-83.3787,33.94791 -83.37883,33.94801 -83.3788,33.9481 -83.37869,33.94816 -83.37837,33.94809 -83.37842,33.94799 -83.3782,33.94795 -83.37828,33.94758 -83.37838,33.9476 -83.37836,33.94769 -83.37876,33.94772",
+"-83.37719,33.95206 -83.37703,33.952 -83.37706,33.9516 -83.37722,33.95161",
+"-83.38226,33.95071 -83.38224,33.95059 -83.38236,33.95057 -83.38241,33.95077 -83.3823,33.95079",
+"-83.37958,33.95125 -83.37968,33.95122 -83.37984,33.95158 -83.37975,33.95161",
+"-83.37698,33.94995 -83.37685,33.94992 -83.37703,33.94939 -83.37666,33.94931 -83.37669,33.9492 -83.3772,33.9493",
+"-83.3783,33.95114 -83.3782,33.95105 -83.37811,33.95069 -83.37823,33.95069 -83.37845,33.95118 -83.37834,33.95124",
+"-83.383,33.95122 -83.38294,33.95114 -83.3832,33.95109 -83.38323,33.95118",
+"-83.37914,33.95169 -83.37941,33.95227 -83.37923,33.95232 -83.37897,33.95175",
+"-83.37949,33.95176 -83.37959,33.95173 -83.37975,33.95207 -83.37965,33.9521",
+"-83.37668,33.95088 -83.37659,33.95116 -83.37615,33.95106 -83.3764,33.95031 -83.37684,33.9504",
+"-83.37736,33.95067 -83.37755,33.9507 -83.37784,33.9511 -83.37772,33.95132 -83.37721,33.9512",
+"-83.37863,33.94877 -83.37808,33.94853 -83.37809,33.94842 -83.37851,33.94855 -83.37848,33.9486 -83.37871,33.94869",
+"-83.38177,33.95101 -83.38209,33.95093 -83.38216,33.95107 -83.38182,33.95115",
+"-83.37929,33.94803 -83.37918,33.94798 -83.37933,33.94746 -83.37941,33.94746 -83.37942,33.94738 -83.37955,33.94741",
+"-83.37942,33.95157 -83.37933,33.95131 -83.37943,33.95128 -83.37955,33.95163 -83.37945,33.95166",
+"-83.3806,33.95234 -83.38065,33.95196 -83.38075,33.95197 -83.3807,33.95235",
+"-83.38062,33.9515 -83.38073,33.95149 -83.38076,33.95186 -83.38065,33.95186",
+"-83.38067,33.95136 -83.38058,33.9514 -83.38039,33.95106 -83.38048,33.95103",
+// tile C (Field St to Carlton St, east of Lumpkin)
+"-83.37654,33.94376 -83.37676,33.94369 -83.3765,33.9434 -83.37666,33.9433 -83.37695,33.94362 -83.37663,33.94386",
+"-83.3734,33.94486 -83.37364,33.94488 -83.37351,33.94528 -83.37333,33.94509",
+"-83.37571,33.94545 -83.37575,33.94533 -83.3754,33.94534 -83.37507,33.94523 -83.37514,33.945 -83.37523,33.94503 -83.37528,33.94487 -83.37568,33.94496 -83.37562,33.94512 -83.37571,33.94514 -83.37568,33.94523 -83.37574,33.94525 -83.37586,33.945 -83.37639,33.94512 -83.37631,33.94538 -83.37642,33.94541 -83.3763,33.94541 -83.37625,33.94557",
+"-83.3751,33.94452 -83.37538,33.94376 -83.37576,33.94386 -83.37549,33.94462",
+"-83.37271,33.94497 -83.37276,33.94484 -83.37294,33.94489 -83.37289,33.94502",
+"-83.37694,33.94724 -83.37676,33.9472 -83.37683,33.94704 -83.37649,33.94695 -83.37643,33.94711 -83.37625,33.94706 -83.37639,33.94668 -83.37658,33.94672 -83.37652,33.94687 -83.37667,33.94677 -83.37668,33.94682 -83.3768,33.9468 -83.37686,33.94696 -83.37691,33.94681 -83.3771,33.94686",
+"-83.37623,33.94333 -83.37609,33.94368 -83.37595,33.94371 -83.37578,33.94364 -83.37584,33.94346 -83.37558,33.94336 -83.37564,33.94319",
+"-83.37593,33.94414 -83.37588,33.94389 -83.37624,33.94397 -83.37617,33.9442 -83.37579,33.94417",
+"-83.37325,33.94623 -83.37335,33.94612 -83.37367,33.94621 -83.37363,33.94632",
+"-83.37095,33.94295 -83.37119,33.94237 -83.37133,33.94237 -83.3711,33.94293",
+"-83.36989,33.94545 -83.36992,33.94515 -83.37001,33.94514 -83.37006,33.94501 -83.37018,33.94504 -83.37001,33.94548",
+"-83.37313,33.94572 -83.37318,33.94553 -83.37359,33.94571 -83.37355,33.94582",
+"-83.37547,33.9473 -83.37558,33.94704 -83.37539,33.94708 -83.37494,33.94697 -83.37502,33.94678 -83.37546,33.94689 -83.3755,33.94686 -83.37561,33.94689 -83.37567,33.94674 -83.37596,33.94682 -83.3758,33.94703 -83.37585,33.94704 -83.37572,33.94726 -83.37579,33.94728 -83.37575,33.94737",
+"-83.3735,33.94467 -83.37293,33.9446 -83.37296,33.94452 -83.37283,33.94449 -83.37306,33.94391 -83.37341,33.944 -83.37336,33.94415 -83.37371,33.94412 -83.37367,33.94423 -83.37361,33.94421 -83.37365,33.94429 -83.3735,33.94453 -83.37371,33.94455 -83.37377,33.94478 -83.37349,33.94472",
+"-83.37378,33.94679 -83.37352,33.94673 -83.37356,33.94661 -83.37372,33.94664 -83.37375,33.94655 -83.37309,33.94641 -83.37311,33.94635 -83.37377,33.94649 -83.37384,33.94624 -83.37404,33.94629 -83.37387,33.94681",
+"-83.37481,33.94359 -83.37483,33.94344 -83.3747,33.94341 -83.37474,33.94331 -83.37448,33.94325 -83.37453,33.94314 -83.37472,33.94318 -83.37474,33.94313 -83.37505,33.94325 -83.37492,33.94361",
+"-83.37611,33.94319 -83.37628,33.94283 -83.37638,33.94286 -83.37626,33.94313 -83.37645,33.94314 -83.37643,33.94319 -83.37636,33.94326",
+"-83.37153,33.94387 -83.37145,33.94378 -83.37157,33.94371 -83.37173,33.94382 -83.37235,33.94457 -83.3728,33.94473 -83.37272,33.94488 -83.37223,33.94468",
+"-83.37167,33.94336 -83.37176,33.9431 -83.3719,33.94313 -83.37187,33.94337",
+"-83.37386,33.94621 -83.37357,33.94614 -83.37359,33.94608 -83.37402,33.94614 -83.37399,33.94624",
+"-83.37012,33.94332 -83.3701,33.94345 -83.36997,33.94344 -83.36996,33.94351 -83.36931,33.94337 -83.36933,33.94324",
+"-83.37227,33.94266 -83.37237,33.9428 -83.37229,33.94301 -83.37253,33.94304 -83.37263,33.94318 -83.37255,33.9434 -83.37279,33.94343 -83.37289,33.94357 -83.37283,33.94374 -83.37265,33.94382 -83.37245,33.94377 -83.37235,33.94363 -83.37243,33.94341 -83.37219,33.94338 -83.37211,33.94328 -83.37217,33.94303 -83.37193,33.943 -83.37183,33.94286 -83.37189,33.94268 -83.37202,33.94262",
+"-83.36978,33.94403 -83.36972,33.94397 -83.36984,33.9439 -83.37013,33.94415 -83.37002,33.94424",
+"-83.37003,33.94632 -83.3699,33.94641 -83.36968,33.94621 -83.36981,33.94611",
+"-83.37578,33.94643 -83.37582,33.94632 -83.3759,33.94633 -83.37596,33.94595 -83.37617,33.946 -83.37599,33.94648",
+"-83.37194,33.94639 -83.37195,33.94628 -83.37216,33.94624 -83.37216,33.94618 -83.37184,33.94616 -83.37191,33.94598 -83.37175,33.946 -83.37175,33.94587 -83.37258,33.94586 -83.37258,33.94597 -83.37249,33.94597 -83.37249,33.94617 -83.37228,33.94617 -83.37235,33.94635 -83.37206,33.94643",
+"-83.37233,33.9443 -83.37242,33.94425 -83.37212,33.9439 -83.37231,33.94379 -83.37278,33.94427 -83.37246,33.94446",
+"-83.37066,33.94603 -83.37054,33.94612 -83.37038,33.94599 -83.37042,33.94592",
+"-83.37454,33.94429 -83.37461,33.94408 -83.3745,33.94418 -83.37418,33.94411 -83.3741,33.94421 -83.37389,33.94409 -83.37401,33.94374 -83.37425,33.94374 -83.37419,33.94363 -83.37423,33.94351 -83.3748,33.94365 -83.37468,33.94386 -83.37482,33.94389 -83.37468,33.94432",
+"-83.37043,33.94664 -83.37018,33.94658 -83.37018,33.94641 -83.37037,33.9464 -83.3705,33.94651",
+"-83.37603,33.94316 -83.37575,33.94308 -83.37598,33.9426 -83.37609,33.94263 -83.37592,33.94301 -83.37597,33.94302 -83.37611,33.94272 -83.37621,33.94275",
+"-83.37639,33.94451 -83.37669,33.94461 -83.37669,33.94482 -83.37662,33.94481 -83.37657,33.94492 -83.37644,33.94489 -83.37642,33.94496 -83.37607,33.94488 -83.3761,33.9448 -83.37618,33.94482 -83.37625,33.94453",
+"-83.37389,33.94504 -83.37394,33.94491 -83.37445,33.94503 -83.37438,33.94526 -83.37386,33.94514",
+"-83.37363,33.94558 -83.37321,33.94547 -83.37326,33.94534 -83.37369,33.94546",
+"-83.36976,33.943 -83.36954,33.94294 -83.36957,33.94271 -83.3701,33.94277 -83.37007,33.94299",
+"-83.37217,33.94552 -83.37135,33.94523 -83.37138,33.94515 -83.37161,33.94521 -83.37165,33.9451 -83.37139,33.94502 -83.37142,33.94493 -83.37149,33.94489 -83.37202,33.94502 -83.37211,33.94506 -83.37208,33.94514 -83.37233,33.9452",
+"-83.37248,33.94699 -83.37249,33.9469 -83.37239,33.9469 -83.37238,33.94643 -83.37259,33.94637 -83.37259,33.94664 -83.3727,33.94661 -83.3727,33.94687 -83.3726,33.94684 -83.3726,33.94691 -83.37288,33.9469 -83.37288,33.94695 -83.37258,33.94695 -83.37263,33.94733 -83.37248,33.94733",
+"-83.37502,33.94623 -83.37504,33.94616 -83.37448,33.94609 -83.37465,33.94562 -83.37565,33.94587 -83.37548,33.94634",
+// tile D (Lumpkin / Georgia Center / Smith St)
+"-83.38009,33.94635 -83.38017,33.94627 -83.38028,33.94635 -83.38016,33.94647 -83.38023,33.94652 -83.38018,33.94658 -83.38005,33.94643",
+"-83.37719,33.94609 -83.37684,33.946 -83.3768,33.94609 -83.37669,33.94606 -83.37679,33.94579 -83.37691,33.94582 -83.37688,33.94591 -83.37693,33.94592 -83.37723,33.946 -83.37726,33.94591 -83.37738,33.94594 -83.37728,33.94621 -83.37716,33.94618",
+"T-83.37817,33.9433 -83.37764,33.94313 -83.37751,33.94291 -83.37755,33.94261 -83.3775,33.94254 -83.37733,33.94252 -83.3772,33.94261 -83.37684,33.94215 -83.37743,33.94178 -83.37772,33.94199 -83.37813,33.9419 -83.37824,33.94207 -83.37811,33.9422 -83.37862,33.94242 -83.37876,33.94274 -83.3786,33.94315",
+"-83.37896,33.94556 -83.37905,33.94544 -83.37936,33.9456 -83.37927,33.94572",
+"-83.38264,33.94436 -83.38256,33.94413 -83.38281,33.94401 -83.38295,33.94428",
+"-83.38187,33.94566 -83.3818,33.94558 -83.3824,33.94521 -83.38248,33.94531",
+"-83.38065,33.94222 -83.38096,33.94266 -83.3801,33.94308 -83.37996,33.94276 -83.37989,33.9428 -83.37979,33.94265",
+"-83.37907,33.94419 -83.3787,33.94367 -83.37883,33.94361 -83.37893,33.94371 -83.3792,33.94414",
+"-83.38224,33.94598 -83.38246,33.94583 -83.38252,33.94588 -83.38231,33.94604",
+"-83.38175,33.94399 -83.38197,33.94388 -83.38211,33.94406 -83.38188,33.94418",
+"-83.38097,33.94528 -83.38105,33.94537 -83.38114,33.94532 -83.38126,33.94548 -83.38114,33.94555 -83.38086,33.94529",
+"-83.3777,33.94589 -83.37687,33.94568 -83.37689,33.94544 -83.37679,33.94541 -83.3769,33.94542 -83.37702,33.9451 -83.37789,33.94531 -83.378,33.94544 -83.37789,33.94543 -83.37787,33.94549 -83.37829,33.94557 -83.37813,33.946",
+"-83.38268,33.9472 -83.38273,33.9471 -83.38287,33.9472 -83.3828,33.9473",
+"-83.37954,33.94569 -83.37912,33.94534 -83.37919,33.94528 -83.37931,33.94538 -83.37936,33.94534 -83.37966,33.94559",
+"-83.37977,33.94618 -83.37985,33.94609 -83.38004,33.94618 -83.37987,33.94635 -83.37974,33.94629",
+"-83.37924,33.94443 -83.37974,33.94419 -83.37981,33.94429 -83.37931,33.94453",
+"-83.3781,33.94515 -83.37738,33.94486 -83.37734,33.94495 -83.37692,33.94478 -83.37735,33.94429 -83.37793,33.94391 -83.37829,33.94405 -83.37824,33.94413 -83.37832,33.94416 -83.37818,33.94441 -83.37855,33.94451 -83.3784,33.94463 -83.37811,33.94452 -83.37801,33.94469 -83.37826,33.94486 -83.37827,33.94497 -83.37845,33.9451 -83.37836,33.94524 -83.37819,33.94525",
+"-83.381,33.94457 -83.38097,33.94452 -83.38084,33.94458 -83.38069,33.94438 -83.38096,33.9443 -83.38119,33.94465 -83.38115,33.94477 -83.38102,33.9448 -83.38099,33.94474 -83.38109,33.94469",
+"-83.37939,33.94605 -83.37951,33.94594 -83.37965,33.94602 -83.37957,33.94614",
+"-83.37875,33.94644 -83.37884,33.94625 -83.37912,33.94634 -83.37897,33.94647 -83.37916,33.94653 -83.37911,33.94663 -83.37873,33.9465",
+"-83.37761,33.94726 -83.37728,33.9472 -83.37732,33.94708 -83.37764,33.94718 -83.37773,33.94679 -83.37764,33.94676 -83.37767,33.94659 -83.37782,33.94657 -83.37787,33.94639 -83.37793,33.9464 -83.37801,33.94619 -83.37768,33.94613 -83.37773,33.94601 -83.37819,33.9461 -83.37772,33.94735 -83.37759,33.94731",
+"-83.38237,33.94362 -83.38261,33.94379 -83.38252,33.94391 -83.38235,33.94392 -83.38226,33.94378",
+"-83.37932,33.94731 -83.37916,33.94729 -83.37925,33.9469 -83.37938,33.9469 -83.37934,33.9468 -83.3796,33.94686 -83.37959,33.94704 -83.3798,33.94719 -83.37974,33.9473",
+"-83.38309,33.94371 -83.38305,33.94365 -83.38311,33.94362 -83.38297,33.94343 -83.38337,33.94323 -83.38341,33.94329 -83.38334,33.94332 -83.38353,33.94358 -83.38321,33.94376 -83.38316,33.94368",
+"-83.38239,33.94466 -83.38256,33.94458 -83.38263,33.94468 -83.38244,33.94477",
+"-83.38244,33.94504 -83.38251,33.94498 -83.38261,33.94506 -83.38246,33.9452 -83.38236,33.94511",
+"-83.38001,33.94546 -83.3799,33.94529 -83.38004,33.94521 -83.38016,33.94544",
+"-83.38228,33.94679 -83.38234,33.94675 -83.38249,33.94692 -83.38241,33.947",
+"-83.37883,33.94573 -83.37886,33.94564 -83.37926,33.94577 -83.37922,33.94586",
+"-83.38164,33.94658 -83.38172,33.94652 -83.3819,33.9467 -83.38182,33.94675",
+"-83.37844,33.94687 -83.37846,33.9468 -83.37861,33.94683 -83.37866,33.94665 -83.37885,33.94668 -83.37879,33.94686 -83.37888,33.94688 -83.37886,33.94697",
+"-83.37857,33.9473 -83.37857,33.94745 -83.37831,33.94741 -83.37836,33.94726",
+"-83.3814,33.94425 -83.38132,33.94414 -83.38147,33.94406 -83.38154,33.9442",
+"-83.38014,33.94474 -83.38033,33.94461 -83.38055,33.94488 -83.38037,33.94499 -83.38028,33.94487 -83.3801,33.94498 -83.37997,33.94483",
+"-83.38049,33.94687 -83.38043,33.94681 -83.38066,33.94665 -83.38072,33.94672",
+"-83.382,33.94655 -83.38226,33.94636 -83.38233,33.94642 -83.38207,33.94661",
+"-83.38066,33.94291 -83.38092,33.94278 -83.381,33.94289 -83.38074,33.94302",
+"-83.38297,33.94524 -83.3827,33.94486 -83.38282,33.9448 -83.38309,33.94518",
+// tile E (south of Carlton St, River Rd)
+"-83.37479,33.94271 -83.37491,33.94239 -83.37473,33.94234 -83.37483,33.94205 -83.37548,33.94221 -83.37535,33.94255 -83.37524,33.94252 -83.37514,33.9428",
+"-83.37437,33.94002 -83.37423,33.93998 -83.37431,33.93979 -83.37477,33.93991 -83.3747,33.9401",
+"-83.37389,33.93872 -83.37399,33.93871 -83.37404,33.93917 -83.37392,33.93921",
+"-83.36998,33.9418 -83.37017,33.94178 -83.37017,33.94183 -83.37037,33.94187 -83.37015,33.94264 -83.36975,33.9426",
+"-83.37452,33.93958 -83.3745,33.93936 -83.3749,33.93935 -83.37491,33.93953 -83.37505,33.93952 -83.37492,33.93956 -83.37492,33.93964 -83.37452,33.93966",
+"-83.37395,33.9407 -83.37374,33.94062 -83.37382,33.94039 -83.37412,33.94051 -83.37405,33.94069",
+"-83.3745,33.94146 -83.3739,33.94133 -83.37408,33.94098 -83.37423,33.94102 -83.37428,33.9409 -83.37439,33.94091 -83.37458,33.94103 -83.37455,33.94111 -83.37497,33.94119 -83.37503,33.94078 -83.37473,33.94081 -83.37488,33.94037 -83.37509,33.94037 -83.37506,33.94027 -83.37564,33.94034 -83.37568,33.94022 -83.37507,33.94007 -83.37512,33.9399 -83.37586,33.94009 -83.37567,33.94035 -83.37583,33.94039 -83.37577,33.94055 -83.37569,33.94054 -83.37552,33.94102 -83.37559,33.94104 -83.37554,33.9412 -83.37541,33.94122 -83.37538,33.9413 -83.37549,33.94133 -83.37536,33.94169",
+"-83.37265,33.94092 -83.37254,33.94074 -83.37265,33.94059 -83.3727,33.94067 -83.37282,33.94064 -83.37282,33.94071 -83.37335,33.94084 -83.3733,33.94098 -83.37341,33.941 -83.37323,33.94121 -83.3726,33.94106",
+"-83.3764,33.94136 -83.37631,33.94132 -83.37636,33.94119 -83.37656,33.94122 -83.3767,33.94084 -83.37651,33.94078 -83.37656,33.94064 -83.37714,33.94077 -83.37709,33.9409 -83.37699,33.94092 -83.37686,33.94129 -83.37706,33.94136 -83.377,33.94153",
+"-83.3745,33.94035 -83.37453,33.9403 -83.37479,33.94036 -83.37476,33.94045",
+"-83.37298,33.94197 -83.37296,33.94202 -83.37279,33.94197 -83.37282,33.94191 -83.37256,33.94183 -83.37271,33.94149 -83.37339,33.9417 -83.37323,33.94204",
+"-83.37352,33.94004 -83.37304,33.93992 -83.3731,33.93974 -83.37364,33.93987 -83.37358,33.94005",
+"-83.3736,33.94042 -83.37354,33.9404 -83.37365,33.94008 -83.37384,33.94013 -83.37375,33.94039",
+"-83.37517,33.93969 -83.37522,33.93954 -83.37547,33.9396 -83.37541,33.93975",
+"-83.3735,33.94263 -83.37363,33.94227 -83.37399,33.94237 -83.37386,33.94272",
+"-83.37081,33.93871 -83.37079,33.93876 -83.37056,33.9387 -83.37057,33.93847 -83.37068,33.93844 -83.37072,33.93818 -83.37064,33.93811 -83.37066,33.93791 -83.37076,33.93789 -83.37058,33.93788 -83.37064,33.93721 -83.37081,33.93722 -83.37078,33.93688 -83.37179,33.9369 -83.37183,33.93729 -83.37201,33.9373 -83.372,33.93746 -83.37224,33.93747 -83.37225,33.93766 -83.37217,33.93777 -83.37226,33.9378 -83.37225,33.93801 -83.37197,33.938 -83.37196,33.93808 -83.3721,33.93809 -83.37208,33.93837 -83.37125,33.93835 -83.37126,33.93816 -83.37095,33.93815 -83.37093,33.93839 -83.37119,33.93846 -83.37117,33.93878",
+"-83.37452,33.93903 -83.37405,33.9391 -83.37404,33.93899 -83.37458,33.93897 -83.37457,33.93877 -83.37403,33.93879 -83.37403,33.93869 -83.3745,33.93872 -83.3745,33.93863 -83.37498,33.93856 -83.37556,33.93854 -83.37556,33.93863 -83.37586,33.93856 -83.37589,33.93907 -83.37574,33.93903 -83.37452,33.93911",
+"-83.37401,33.94198 -83.37375,33.94191 -83.37368,33.9421 -83.37354,33.94207 -83.3735,33.94219 -83.37336,33.94215 -83.37341,33.94202 -83.37355,33.94205 -83.37365,33.94176 -83.37419,33.9419 -83.37408,33.94221 -83.37394,33.94217",
+"-83.37062,33.93932 -83.37043,33.93926 -83.37047,33.93889 -83.37137,33.93898 -83.37131,33.93919 -83.3711,33.93918 -83.37101,33.93931 -83.37067,33.93925",
+"-83.37031,33.94162 -83.36961,33.94129 -83.36979,33.94088 -83.37004,33.94098 -83.37018,33.94074 -83.37086,33.94082 -83.37073,33.94103 -83.37012,33.94097 -83.36999,33.94124 -83.3704,33.94147",
+// tile F (Foley Field / Butts-Mehre / Pinecrest)
+"-83.37875,33.94225 -83.37856,33.94199 -83.3789,33.94181 -83.37912,33.94209 -83.37886,33.94228",
+"-83.38278,33.94016 -83.38271,33.94005 -83.38297,33.93991 -83.38305,33.94",
+"-83.37948,33.94067 -83.37936,33.94067 -83.37938,33.94038 -83.37952,33.94038",
+"-83.38054,33.94138 -83.38051,33.94132 -83.38099,33.94107 -83.38099,33.94095 -83.38078,33.9406 -83.38094,33.94054 -83.38117,33.94091 -83.38116,33.94111 -83.38097,33.94129 -83.38058,33.94145",
+"-83.38399,33.94312 -83.38394,33.943 -83.38382,33.94312 -83.38374,33.94299 -83.38401,33.94285 -83.38412,33.94315 -83.38401,33.94318",
+"-83.3823,33.93932 -83.38262,33.93927 -83.38264,33.93936 -83.38232,33.93941",
+"-83.38271,33.93945 -83.38297,33.9393 -83.38302,33.93935 -83.38277,33.93952",
+"-83.3825,33.94044 -83.3829,33.94032 -83.38294,33.94041 -83.38254,33.94053",
+"-83.38505,33.93905 -83.38512,33.93927 -83.38497,33.9393 -83.3849,33.93903 -83.38504,33.93898",
+"-83.37789,33.94161 -83.37771,33.94157 -83.37771,33.94166 -83.37761,33.94163 -83.37767,33.94156 -83.37753,33.94152 -83.37782,33.94076 -83.3784,33.94092 -83.3781,33.94167",
+"-83.38108,33.93946 -83.38126,33.93944 -83.38132,33.93988 -83.38113,33.93989",
+"-83.38135,33.94241 -83.38115,33.9425 -83.38101,33.94242 -83.38047,33.9418 -83.38082,33.94164 -83.38101,33.94193 -83.38142,33.94172 -83.38195,33.94246 -83.38154,33.94266",
+"-83.38461,33.94199 -83.38438,33.94175 -83.38448,33.94168 -83.38475,33.94195",
+"-83.38398,33.94008 -83.3841,33.94002 -83.38422,33.9402 -83.38411,33.94026",
+"-83.37738,33.94063 -83.37741,33.94021 -83.37815,33.94025 -83.37824,33.94035 -83.37824,33.94065",
+"-83.38246,33.94023 -83.38242,33.94012 -83.38264,33.94008 -83.38267,33.94019",
+"-83.38336,33.94187 -83.38305,33.94168 -83.38283,33.94166 -83.38249,33.94178 -83.38241,33.94164 -83.38293,33.94142 -83.38224,33.94141 -83.38228,33.94113 -83.38284,33.94121 -83.38285,33.94111 -83.38307,33.94114 -83.38305,33.94123 -83.38357,33.94126 -83.38356,33.94132 -83.38368,33.94133 -83.38372,33.94153 -83.38303,33.94144 -83.38347,33.94174",
+"-83.37885,33.94034 -83.37886,33.94014 -83.37935,33.94016 -83.37934,33.94036",
+"-83.37947,33.93982 -83.37954,33.93976 -83.37962,33.93981 -83.37978,33.93977 -83.3798,33.93984 -83.37964,33.93996 -83.37952,33.93994",
+"-83.38425,33.94013 -83.38447,33.94 -83.38453,33.94007 -83.3843,33.9402",
+"-83.38427,33.94163 -83.38413,33.94149 -83.38424,33.94143 -83.38444,33.94164 -83.38433,33.9417",
+"-83.38178,33.93938 -83.38212,33.93932 -83.38214,33.9394 -83.3818,33.93945",
+"-83.38133,33.93889 -83.38133,33.93882 -83.38156,33.9388 -83.38156,33.9389",
+"-83.38352,33.94238 -83.38358,33.94248 -83.38323,33.94267 -83.38312,33.94257 -83.38331,33.94235 -83.38337,33.94242",
+"-83.38444,33.9428 -83.38433,33.94265 -83.38458,33.94252 -83.38469,33.94267",
+"-83.38524,33.94234 -83.38518,33.9424 -83.38495,33.94221 -83.38525,33.94201 -83.3853,33.94207 -83.38507,33.9422",
+"-83.38483,33.94165 -83.38523,33.94132 -83.38535,33.94139 -83.38498,33.94173 -83.38489,33.94176",
+"-83.38344,33.9431 -83.38357,33.94303 -83.38361,33.94327 -83.38354,33.9433",
+// soccer / softball complex
+"-83.38006,33.9109 -83.38009,33.91087 -83.38019,33.91093 -83.38023,33.91088 -83.38028,33.9109 -83.3802,33.91099",
+"-83.3779,33.91008 -83.37799,33.91004 -83.37807,33.91018 -83.37798,33.91021",
+"-83.37961,33.91097 -83.37948,33.91086 -83.37957,33.91074 -83.37964,33.91061 -83.37984,33.91057 -83.3799,33.91058 -83.38003,33.91065 -83.38001,33.91068 -83.38027,33.91083 -83.38019,33.91093 -83.38009,33.91087 -83.38006,33.91091 -83.37985,33.91078 -83.37977,33.91079",
+"-83.37827,33.91288 -83.37829,33.91274 -83.37838,33.91275 -83.37836,33.91289",
+"-83.3782,33.91044 -83.37807,33.91037 -83.37812,33.9103 -83.37826,33.91035",
+"-83.38042,33.91097 -83.38044,33.91095 -83.38054,33.91101 -83.38052,33.91103",
+"-83.38187,33.91063 -83.38168,33.91051 -83.38178,33.91039 -83.38199,33.91052 -83.38188,33.91064",
+"-83.37998,33.91058 -83.37974,33.91046 -83.37988,33.91028 -83.38014,33.91041 -83.38012,33.91043 -83.38028,33.91051 -83.38014,33.91069 -83.38004,33.91063",
+"-83.37879,33.91271 -83.37881,33.91261 -83.37906,33.91266 -83.37904,33.91275",
+"-83.38025,33.91281 -83.38024,33.91266 -83.38039,33.91272 -83.38035,33.91285 -83.38026,33.91284",
+"-83.38074,33.91089 -83.38061,33.91083 -83.38047,33.91073 -83.38028,33.91066 -83.38042,33.91053 -83.38062,33.91063 -83.38084,33.91074 -83.38086,33.91074 -83.38075,33.9109"
+];
+const LC = [{"img": "g/main.png", "bb": [-785.1, -2609.5, 748.2, -796.1], "mw": 383, "mh": 453, "bits": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf4Hj//nOLAcw/n//ABA4/+fgAAcAAA88MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/wOH/+MM+B5j/N/8AAB////gAA4AAB94YAAAO/////n372APAAH/38A//+AAMA///wcJ/wAZ+B4G/4/4AB4f7/HA4BwAAB/gAAAAf/////Pv/sAcAAAfP+B/+eAD4Av//v8T/sPgITwA/x4AcP4c38HD4DgABj/AAAAA/v/5/////YIAAAB8f8B/8eADgIPf///nn8fgAPgDuAAA79gZ/8GP8HAADHwAAAAB6/9z//2A/gAIAAD4f4D/4cAHAYf///jIfd5gMBgAAAAB3Dg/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n54H/wGAAAPwAAAAD///8ABAeBwAAAwAAEAAAAAfA///gD5lgIAAAAAOA//8ADHn/z8fbgMAAA/wAAAAD///7AAA+DgAAAgAAAAAAAA8B7//gH37gwAAAAAAAnv8AOHP9n//zAIAAB5gAAAAB///2AAB+AAABBAAAAAAAAB4H///APf+DAAAAAA4BGOAD+f////++AAAAHiAAAAAAA//GAAD8AAAHBAAAAAAAAHgP/z+A//8EAAAAAAwB/8AH//8///9+YAAeOMAAAAAAAAAMBgH5gAAYAAAAAAAAAOA//38B/8gYAYAAAAAA/wBv//5//+Z/wwD84YAAAAAAAAAI/4IXgAAAAAAAAOAAA4D/8n/D/4DwDwAAAAAB/wD7/+d9/1z/z2f/0wBAAAAAAAAz/4Q/AAAAAAAAAAAABwBs4H/D84PgHgAAAAAD/8Hj/45//nj/z/8//gH8AAAAAABn/458AAAAcAAAAAAABgD7AD/Hw4/AcAAAADwP3+eB/x///PnPj/w/3n//AAAAAADP7xz4AAgAAAAHAAAAyA/+CD+Phj8A4AAAAAgbA/8D/v//3/+DD+B/n/z+YAAAAAGH/nPwAAAAAwAAAAAPkD/8DB8PMH4AAAAAABACA34H///8/n/Hm/3f//D88AAAAAMM/P98AAAAB74AAAB/AHfMBH4fwfwAAAAAAAA+zPw////5+B//4P+//gB58MAAAAYA///z+ADAT/8AAAHyAOfYAP48++gAAAAAAAY9+fv///57/3P/gf9//AAz84AAAAQB932H/AHDz/4AAAHkAd+wA8w5//AAAAAAAAw/8/+P///3Puf8O/7++Oj//wAAAAADAPgH/wc///wAAAP4BndAABxz/+AAAAAABAD///8f4/+cH+/8///9//n8/gAAACAcCfgA/45///gAAAfwHC4AAHjP/0AAAAAAHgP/////w/84MH//8N/b///4/gAAAEAAHxAAPx///vAAAAPAcAwAAOHPwMAAAAAAOAf////f5+B8wf//ycPn///x/gAAYIAAPzAABhf/7HuAADEB4AAAAcPDzYAAAAACIB//8/8Xj4D4h/f8/sef///D/gAB//AC5/AAAA//zP/gAHAHgAAAAQcHuQYAAAAEAD////4sHAP4D+f88G8//n/H3AAH/+IHh2AAAB/v//54APAPwAAAAA/P8O+AAAAOAPn////YAAfgH8ffwHv//PmfnAAO/8AfgMAAAGff/hgPAeA/wAAAYB//8/4AAAAcAeA//3+gAA/gP88fgDD++BceOAAf/4B/D4AgA4Y/MDgDB8B/wAAD4B////AAAAA8AQA/9D8AABH4X/4eAGD/8E+f8AA/HvD8/8DADxg7YDgAD4D/gAAH4Dz+fIAAAAB4BgB/53wAACPiH/wcgd///b+f4wBkGfA7///AP+A/wDgAPwP/4AAPwCD4/HAAAAB4DgD///gAAAGMP/gD4/5//+H//4DNY/D/wP/D/8B/4HgAfgfH+AA/AAP5+fAAAAB4AAPf/+AAAJMYQPAPj/7//8Hv/wH4hm/PwR///8H/8d4A2B8/+AD+AB/z/+AAAADwAAef/kD5wWYgAeYHH//7v/P/h//5DL8fzj///8P//48B8H/3vgf4AH///8AAAADwAH4n/AH/gebgAAwEP/////7+P//+H344/v/9n8cF/g8D4P/P///gAP///4AAAADgBf//+Abvwe/hgQAAf/////88cA/mHPzw7//z/8Qf/B8Eg/+f//4AAM///wAAAAHgA///8A2/+8DDB42A//99/P/4wA/MGf/jn//jg8g/cB8aB/853/AAAf//xgAAAAHAA///8Dv//4GGDz+Hz/7/fP/BwA/YN7/+J/+AA5//7w4cH/55gABgn7z/zAAAAAPAB///4f/B/wGYDn8fj+Tg+fszwB4gfzj8H9sAB////5wAf/jvAADDPyP/+AAAAAfAH4f/x/8B3OMAHPx//sOH+9//wPgA/HN8f5wAD89+f/AA/+GfAAEGfH//8AAAAb/Afgf///4gE8YA//n//8c//5//gfAD+OT//j4AH/49/+QDf8N/AAAEef//4AAAA+fA/Av///zg/u4h//N//8n///f7A6AH8c3HfGwAf/4ZL/gG/5/6AAAAn///wAAABw+B//P//+/D/bzj//7//5f/x+f3/8AP/9mH/5wA///wD/AIf//gAcDAH+//gAAACB8Z/+f//////3nn//n/8x/7gc////Y/3uG//xg7xh//5/Aw//+QB8PgP7//AAAAHD9hH+/v8////f/D/+H/57z+IdO4H//wOd/9vDAnAD///2D7/39MD//gP//8AAAAPuPCH//f//////+H/4P/7/h8A/5gH//ge5/cMAAABz/8fOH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"}, {"img": "g/south.png", "bb": [-702.0, 1835.5, 46.2, 2255.7], "mw": 187, "mh": 105, "bits": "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"}];
+
+const DRIVE = id => 'https://drive.google.com/file/d/' + id + '/view';
+const VENUES = [
+ {id:'sanford', name:'Sanford Stadium', kind:'Replay room · rack room', sports:['Replay room','Rack room','Network hub'], lat:33.94983, lon:-83.37336,
+  intro:'Hawk-Eye does not run football replay. Sanford Stadium is on the map because GPS in the photos puts the replay room and rack room inside it. The rack’s patch panel is labelled for soccer, volleyball, basketball, softball and baseball.',
+  visit:[['Address','Sanford Dr & Field St'],['Next to','Tate Student Center, across Sanford Dr to the west'],['Parking','Tate Center Deck, off S Lumpkin St']]},
+ {id:'stegeman', name:'Stegeman Coliseum', kind:'Basketball · volleyball', sports:['Basketball','Volleyball'], lat:33.9428, lon:-83.3781, court:true,
+  intro:'Home of basketball and volleyball. The roof lifts off here so you can see the court; switch between the two set-ups below. These photos have no GPS saved in the file, so they sit here because of the Drive folder they came from.',
+  visit:[['Address','100 Smith St'],['Between','Carlton St to the north, Smith St to the south'],['Parking','Carlton Street Deck, 125 Smith St, just south of the coliseum'],['Hotel','Georgia Center & Hotel is across Carlton St']]},
+ {id:'foley', name:'Foley Field', kind:'Baseball', sports:['Baseball'], lat:33.94100, lon:-83.38010,
+  intro:'Home of baseball, just west of Stegeman. The field, outfield wall and grandstand are traced from Google Earth: home plate sits on the west side and the field opens east toward the tennis courts. No baseball hardware photos are in the UGA Drive folders yet.',
+  visit:[['Address','1 Rutherford St · entrance on Pinecrest Dr'],['Next to','Butts-Mehre Heritage Hall, across Rutherford St'],['Parking','Foley Field lot (S14), or Carlton Street Deck a short walk east']]},
+ {id:'turner', name:'Turner Soccer Complex', kind:'Soccer', sports:['Soccer'], lat:33.9111, lon:-83.3812,
+  intro:'Home of soccer, about 2 miles south of the main athletics cluster down S Milledge Ave. Camera mounts, the review area case and storage are all pinned by GPS.',
+  visit:[['Address','2330 S Milledge Ave'],['Shares site with','Jack Turner Softball Stadium'],['Parking','Soccer/Softball lot (SSB) at the complex']]},
+ {id:'softball', name:'Jack Turner Softball Stadium', kind:'Softball', sports:['Softball'], lat:33.91175, lon:-83.3792,
+  intro:'Home of softball, on the same site as the soccer complex. No softball hardware photos are in the UGA Drive folders yet. Its field, grandstand and buildings are traced from Google Earth.',
+  visit:[['Address','2330 S Milledge Ave'],['Next to','Turner Soccer Complex'],['Parking','Soccer/Softball lot (SSB) at the complex']]}
+];
+const LAT0 = 33.930, LON0 = -83.377, KX = Math.cos(LAT0*Math.PI/180)*111320, KZ = 110574;
+const toXZ = (lat,lon) => [(lon-LON0)*KX, -(lat-LAT0)*KZ];
+const byVenue = {sanford:[],stegeman:[],foley:[],turner:[],softball:[]};
+for (const p of PHOTOS) byVenue[p.venue].push(p);
+VENUES.forEach(v => { [v.x, v.z] = toXZ(v.lat, v.lon); });
+const V = Object.fromEntries(VENUES.map(v => [v.id, v]));
+let fi = 0;
+for (const p of PHOTOS) {
+  if (p.lat != null) { [p.x, p.z] = toXZ(p.lat, p.lon); p.loc = 'gps'; }
+  else { const a = fi++ * Math.PI/2 + .6; const v = V[p.venue]; p.x = v.x + Math.cos(a)*44; p.z = v.z + Math.sin(a)*34; p.loc = 'folder'; }
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('nAll').textContent = PHOTOS.length;
+document.getElementById('nGps').textContent = PHOTOS.filter(p => p.loc === 'gps').length;
+
+/* ---------- tiny WebGL engine ---------- */
+const cv = document.getElementById('gl');
+const gl = cv.getContext('webgl', {antialias:true, alpha:false});
+const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+const prog = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return p; };
+const FOG = 'uniform vec3 cam;uniform vec2 fog;varying vec3 wp;float FD(){return smoothstep(fog.x,fog.y,distance(wp,cam));}vec3 F(vec3 c){return mix(c,vec3(.886,.922,.937),FD());}';
+const PM = prog('attribute vec3 p,n,c;uniform mat4 vp;uniform vec3 cam;varying vec3 vn,vc;varying vec3 wp;void main(){gl_Position=vp*vec4(p,1.);vn=n;vc=c;wp=p;}',
+  'precision highp float;varying vec3 vn,vc;' + FOG + 'void main(){vec3 n=normalize(vn);float d=max(dot(n,normalize(vec3(-.45,.8,.35))),0.);float h=.74+.16*(n.y*.5+.5);gl_FragColor=vec4(F(min(vc*(h+.22*d),vec3(1.))),1.);}');
+const PL = prog('attribute vec3 p;attribute vec4 c;uniform mat4 vp;uniform vec3 cam;varying vec4 vc;varying vec3 wp;void main(){gl_Position=vp*vec4(p,1.);vc=c;wp=p;}',
+  'precision highp float;varying vec4 vc;' + FOG + 'void main(){gl_FragColor=vec4(F(vc.rgb),vc.a*(1.-FD()));}');
+const PT = prog('attribute vec3 p;attribute vec2 uv;uniform mat4 vp;uniform vec3 cam;varying vec2 vu;varying vec3 wp;void main(){gl_Position=vp*vec4(p,1.);vu=uv;wp=p;}',
+  'precision highp float;varying vec2 vu;uniform sampler2D tx;' + FOG + 'void main(){gl_FragColor=vec4(F(texture2D(tx,vu).rgb),1.);}');
+const hex = h => [parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255];
+
+const G = {}, LG = {}; let M, L; const grp = k => (M = G[k] = G[k] || {p:[], n:[], c:[]}), lgrp = k => (L = LG[k] = LG[k] || {p:[], c:[]}); grp('base');
+function tri(a, b, c, col) {
+  const u = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], w = [c[0]-a[0], c[1]-a[1], c[2]-a[2]];
+  let n = [u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]]; const l = Math.hypot(...n) || 1; n = n.map(x => x/l);
+  for (const v of [a, b, c]) { M.p.push(...v); M.n.push(...n); M.c.push(...col); }
+}
+const quad = (a, b, c, d, col) => { tri(a, b, c, col); tri(a, c, d, col); };
+function prism(pts, y0, y1, col, top) {
+  const n = pts.length, area = pts.reduce((s, p, i) => { const q = pts[(i+1)%n]; return s + p[0]*q[1] - q[0]*p[1]; }, 0);
+  if (area > 0) pts = pts.slice().reverse();
+  for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i+1)%n]; quad([a[0],y0,a[1]], [b[0],y0,b[1]], [b[0],y1,b[1]], [a[0],y1,a[1]], col); }
+  cap(pts, y1, top || col);
+}
+// ear-clipping triangulation for flat (possibly concave) tops, normals forced upward
+function cap(pts, y, col) {
+  let P = pts.map(p => p.slice()); const ar = P.reduce((s, p, i) => { const q = P[(i+1)%P.length]; return s + p[0]*q[1] - q[0]*p[1]; }, 0); if (ar < 0) P.reverse();
+  const cr = (a, b, c) => (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]);
+  const inT = (p, a, b, c) => cr(a, b, p) >= 0 && cr(b, c, p) >= 0 && cr(c, a, p) >= 0;
+  const up = (a, b, c) => { const T = [[a[0],y,a[1]], [b[0],y,b[1]], [c[0],y,c[1]]]; const u = [T[1][0]-T[0][0], T[1][2]-T[0][2]], w = [T[2][0]-T[0][0], T[2][2]-T[0][2]]; if (u[1]*w[0] - u[0]*w[1] < 0) tri(T[0], T[2], T[1], col); else tri(T[0], T[1], T[2], col); };
+  let guard = 0;
+  while (P.length > 3 && guard++ < 5000) { let cut = false;
+    for (let i = 0; i < P.length; i++) { const a = P[(i+P.length-1)%P.length], b = P[i], c = P[(i+1)%P.length];
+      if (cr(a, b, c) <= 1e-9) continue; if (P.some(p => p !== a && p !== b && p !== c && inT(p, a, b, c))) continue;
+      up(a, b, c); P.splice(i, 1); cut = true; break; }
+    if (!cut) break; }
+  for (let i = 1; i < P.length-1; i++) up(P[0], P[i], P[i+1]);
+}
+function ring(outer, inner, y0, y1, col, top) {
+  const n = outer.length;
+  for (let i = 0; i < n; i++) {
+    const j = (i+1)%n, o1 = outer[i], o2 = outer[j], i1 = inner[i], i2 = inner[j];
+    quad([o1[0],y1,o1[1]], [o2[0],y1,o2[1]], [i2[0],y1,i2[1]], [i1[0],y1,i1[1]], top || col);
+    quad([o1[0],y0,o1[1]], [o1[0],y1,o1[1]], [o2[0],y1,o2[1]], [o2[0],y0,o2[1]], col);
+    quad([i2[0],y0,i2[1]], [i2[0],y1,i2[1]], [i1[0],y1,i1[1]], [i1[0],y0,i1[1]], col);
+  }
+}
+const rot = (pts, cx, cz, a) => pts.map(([x, z]) => [cx + x*Math.cos(a) - z*Math.sin(a), cz + x*Math.sin(a) + z*Math.cos(a)]);
+const rect = (w, d) => [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]];
+const sup = (a, b, N = 56, e = 4) => Array.from({length:N}, (_, i) => { const t = i/N*Math.PI*2, c = Math.cos(t), s = Math.sin(t); return [a*Math.sign(c)*Math.abs(c)**(2/e), b*Math.sign(s)*Math.abs(s)**(2/e)]; });
+const arc = (r, a0, a1, N) => Array.from({length:N+1}, (_, i) => { const t = a0 + (a1-a0)*i/N; return [Math.cos(t)*r, Math.sin(t)*r]; });
+
+const C = {grass:hex('#5fa653'), grass2:hex('#8fc07e'), stand:hex('#a3262b'), stand2:hex('#3b3b3d'), top:hex('#d4d2ca'), roof:hex('#9ea3a8'), wall:hex('#c9b796'), dirt:hex('#c98a52'), court:hex('#dcae6e'), ground:hex('#b4cf92')};
+lgrp('base');
+const line = (a, b, c) => { L.p.push(...a, ...b); L.c.push(...c, ...c); };
+const loop = (pts, y, c) => pts.forEach((p, i) => { const q = pts[(i+1)%pts.length]; line([p[0],y,p[1]], [q[0],y,q[1]], c); });
+
+// ground + grid
+// (ground is drawn first each frame, with the Google Earth land-cover layers on top of it)
+// (no grid: open lawn reads cleaner)
+
+// building footprints (county GIS); 'S' = Sanford Stadium outline, 'T' = Stegeman Coliseum outline
+const FOOT = { S:null, T:null, list:[] }; { const seen = new Set();
+  for (let r of BLD) { let tag = ''; if (r[0] === 'S' || r[0] === 'T') { tag = r[0]; r = r.slice(1); }
+    const key = r.split(' ')[0]; if (seen.has(key)) continue; seen.add(key);
+    const pts = r.trim().split(/\s+/).map(t => { const [lo, la] = t.split(',').map(Number); return toXZ(la, lo); });
+    if (tag) FOOT[tag] = pts; else FOOT.list.push(pts); } }
+const areaOf = P => Math.abs(P.reduce((s, p, i) => { const q = P[(i+1)%P.length]; return s + p[0]*q[1] - q[0]*p[1]; }, 0))/2;
+const centroid = P => [P.reduce((s,p)=>s+p[0],0)/P.length, P.reduce((s,p)=>s+p[1],0)/P.length];
+// Sanford Stadium: kept simple. It is only here as the home of the replay room and rack room
+(() => { const F = FOOT.S, xs = F.map(p=>p[0]), zs = F.map(p=>p[1]);
+  const v = V.sanford; v.x = (Math.min(...xs)+Math.max(...xs))/2; v.z = (Math.min(...zs)+Math.max(...zs))/2;
+  const hx = (Math.max(...xs)-Math.min(...xs))/2, hz = (Math.max(...zs)-Math.min(...zs))/2, P = p => [v.x+p[0], v.z+p[1]];
+  prism(rect(128, 64).map(P), 0, .5, hex('#7fb070'));
+  let prev = sup(70, 38).map(P);
+  [[hx*.7,hz*.55,10],[hx*.86,hz*.78,22],[hx,hz,32]].forEach(([ax, bz, h], k) => { const o = sup(ax, bz).map(P); ring(o, prev, 0, h, hex(k % 2 ? '#b9b6ad' : '#c8c5bc'), hex('#d6d3ca')); prev = o; });
+  loop(prev, 32.2, [.1,.1,.1,.2]);
+})();
+const CAMS = [], FEAT = [], EXC = [];
+// aerial reference: the user's north-up aerial, lined up on the Stegeman dome centre at 0.58 m per pixel
+const [AX, AZ] = toXZ(33.9428, -83.3781), PX = (x, y) => [AX + (x-1085)*.58, AZ + (y-345)*.58];
+// county footprints that the aerial shows as one big roof or the tennis building are replaced by those shapes
+const inPolyG = (x, z, P) => PIN(x, z, P);
+const PIN = (x, z, P) => { let c = false; for (let i = 0, j = P.length-1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj-xi)*(z-zi)/(zj-zi) + xi) c = !c; } return c; };
+const REPL = [[[612,345],[790,295],[882,462],[690,560]], [[1088,752],[1250,752],[1250,835],[1088,835]]].map(P => P.map(([x, y]) => PX(x, y)));
+// Stegeman Coliseum: traced from Google Earth (0.398 m per pixel): a rounded-square dome about 120 m across, turned slightly, with the annex to the south-east
+(() => { const SG = ([x, y]) => [AX + (x-400)*.398, AZ + (y-300)*.398], [cx, cz] = SG([392, 307]), ang = .187, ca = Math.cos(ang), sa = Math.sin(ang), RD = 60, EXP = 3.2;
+  const rS = t => RD/(Math.abs(Math.cos(t))**EXP + Math.abs(Math.sin(t))**EXP)**(1/EXP), SQ = sup(RD, RD, 72, EXP), SQw = rot(SQ, cx, cz, ang);
+  const v = {x:0, z:0}, h = 14, X = x => x, Z = z => z;
+  V.stegeman.x = cx; V.stegeman.z = cz; V.stegeman.ang = ang;
+  { let W2 = SQw.slice(); const ar = W2.reduce((t, p, i) => { const q = W2[(i+1)%W2.length]; return t + p[0]*q[1] - q[0]*p[1]; }, 0); if (ar > 0) W2.reverse();
+    for (let i = 0; i < W2.length; i++) { const p = W2[i], q = W2[(i+1)%W2.length]; quad([p[0],0,p[1]], [q[0],0,q[1]], [q[0],h,q[1]], [p[0],h,p[1]], hex('#d9d4c8')); } }
+  cap(SQw, .2, hex('#d8d2c4')); loop(SQw, h+.2, [.1,.1,.1,.25]);
+  for (let k = 0; k < SQw.length; k += 3) { const p = SQw[k]; line([p[0],.3,p[1]], [p[0],h-.3,p[1]], [.35,.3,.25,.25]); }
+  // annex (offices and practice gym) traced from the aerial
+  { const A1 = [[548,372],[598,358],[690,455],[622,502]].map(SG), A2 = [[372,452],[548,372],[622,502],[600,545],[510,566],[392,540]].map(SG);
+    prism(A2, 0, 12, hex('#cdbfa3'), hex('#eef0f1')); prism(A1, 0, 17, hex('#c3b393'), hex('#dfe2e4')); loop(A1, 17.1, [.1,.1,.1,.25]); loop(A2, 12.1, [.1,.1,.1,.25]);
+    for (const [x, y] of [[600,420],[640,450],[470,470]]) { const p = SG([x, y]); prism(rect(5, 4).map(([a, b]) => [p[0]+a, p[1]+b]), x > 560 ? 17 : 12, (x > 560 ? 17 : 12) + 2, hex('#9ea3a8')); }
+    REPL.push(A1, A2); EXC.push({p: A1}, {p: A2}); }
+  const mark = () => Object.fromEntries(['roof','arena','vb','bb'].map(k => [k, [(G[k]||{p:[]}).p.length, (LG[k]||{p:[]}).p.length]]));
+  const m0 = mark();
+  grp('roof'); lgrp('roof');
+  // shallow white dome over the bowl
+  { const NR = 10, NS = 72, rise = 13, P = (i, k) => { const f = 1 - i/NR, t = k/NS*Math.PI*2, r = rS(t)*f; return [Math.cos(t)*r, h + rise*Math.sqrt(1 - f*f), Math.sin(t)*r]; };
+    for (let i = 0; i < NR; i++) for (let k = 0; k < NS; k++) { const a = P(i, k), b = P(i, k+1), c = P(i+1, k+1), d = P(i+1, k); quad(a, d, c, b, hex('#eef0f1')); }
+    for (let k = 0; k < 4; k++) for (let i = 0; i < NR; i++) { const a = P(i, k*18 + 9), b = P(i+1, k*18 + 9); line([a[0],a[1]+.15,a[2]], [b[0],b[1]+.15,b[2]], [.25,.25,.25,.5]); }
+    { const c = [], N = 24; for (let k = 0; k < N; k++) { const t = k/N*Math.PI*2; c.push([Math.cos(t)*7, Math.sin(t)*7]); } prism(c, h + rise - .2, h + rise + 1.6, hex('#c9ccce'), hex('#b5b9bc')); }
+    loop(SQ, h + .3, [.1,.1,.1,.2]); }
+  grp('arena'); lgrp('arena');
+  const SR = (a, b) => sup(a, b, 64, 3).map(p => [X(p[0]), Z(p[1])]);
+  let prev = SR(26, 18.5);
+  for (let r = 1; r <= 14; r++) { const t = r/14, o = SR(26 + 15*t, 18.5 + 14*t); ring(o, prev, 0, .5 + 8*t, hex(r % 2 ? '#a3262b' : '#8c1f24'), hex(r % 2 ? '#b02a30' : '#972227')); prev = o; }
+  { const o = SR(43.5, 35); ring(o, prev, 0, 8.6, hex('#bdb9ae'), hex('#cfcac0')); prev = o; }
+  for (let r = 1; r <= 10; r++) { const t = r/10, o = SR(43.5 + 8*t, 35 + 9*t); ring(o, prev, 0, 9.2 + 4.6*t, hex(r % 2 ? '#3b3b3d' : '#2f2f31'), hex(r % 2 ? '#464648' : '#3a3a3c')); prev = o; }
+  // aisle stairs: light strips cutting through the lower bowl
+  for (let k = 0; k < 12; k++) { const t = k/12*Math.PI*2 + .26, c = Math.cos(t), sn = Math.sin(t), e = q => Math.sign(q)*Math.abs(q)**(2/3);
+    const p0 = [X(e(c)*26), Z(e(sn)*18.5)], p1 = [X(e(c)*41), Z(e(sn)*32.5)]; line([p0[0],.6,p0[1]], [p1[0],8.6,p1[1]], [1,1,1,.55]); }
+  prism(rect(44, 30).map(p => [X(p[0]), Z(p[1])]), .2, .35, hex('#b33a42'));
+  // centre-hung video board
+  prism(rect(9, 6).map(p => [X(p[0]), Z(p[1])]), 14, 19, hex('#232326')); prism(rect(6, 4).map(p => [X(p[0]), Z(p[1])]), 19, 20.5, hex('#3a3a3d'));
+  for (const sg of [-1, 1]) { quad([X(-4.4),14.4,Z(sg*3.02)], [X(4.4),14.4,Z(sg*3.02)], [X(4.4),18.6,Z(sg*3.02)], [X(-4.4),18.6,Z(sg*3.02)], hex('#33507a')); quad([X(sg*4.52),14.4,Z(-2.9)], [X(sg*4.52),14.4,Z(2.9)], [X(sg*4.52),18.6,Z(2.9)], [X(sg*4.52),18.6,Z(-2.9)], hex('#33507a')); }
+  // scorer's table and team benches on the near sideline
+  prism(rect(12, 1).map(p => [X(p[0]), Z(13.2 + p[1])]), .35, 1.2, hex('#1e1e20')); quad([X(-6),.4,Z(12.69)], [X(6),.4,Z(12.69)], [X(6),1.15,Z(12.69)], [X(-6),1.15,Z(12.69)], hex('#c8102e'));
+  for (const sg of [-1, 1]) prism(rect(8, .7).map(p => [X(sg*13 + p[0]), Z(13.4 + p[1])]), .35, .85, hex('#2a2a2c'));
+  const W8 = [1,1,1,.95], line2 = (x0, z0, x1, z1, c = W8) => line([X(x0),.55,Z(z0)], [X(x1),.55,Z(z1)], c);
+  // volleyball: 18 x 9 m court, net across the middle, attack lines 3 m from the net
+  grp('vb'); lgrp('vb');
+  prism(rect(18, 9).map(p => [X(p[0]), Z(p[1])]), .35, .45, C.court);
+  loop(rect(18, 9).map(p => [X(p[0]), Z(p[1])]), .55, W8); line2(0,-4.5,0,4.5); line2(-3,-4.5,-3,4.5); line2(3,-4.5,3,4.5);
+  prism(rect(.25, .25).map(p => [X(p[0]), Z(p[1]-5.5)]), .45, 2.6, hex('#555550')); prism(rect(.25, .25).map(p => [X(p[0]), Z(p[1]+5.5)]), .45, 2.6, hex('#555550'));
+  quad([X(0),1.6,Z(-5.5)], [X(0),2.45,Z(-5.5)], [X(0),2.45,Z(5.5)], [X(0),1.6,Z(5.5)], hex('#e8e8e0')); quad([X(0),1.6,Z(5.5)], [X(0),2.45,Z(5.5)], [X(0),2.45,Z(-5.5)], [X(0),1.6,Z(-5.5)], hex('#e8e8e0'));
+  // Hawk-Eye pylon cameras on the baselines, just outside the court corners, plus cameras on the net posts
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = sx*9.9, z = sz*4.9;
+    prism(rect(.55, .55).map(p => [X(x + p[0]), Z(z + p[1])]), .45, 1.5, hex('#1c1c1e')); prism(rect(.45, .35).map(p => [X(x - sx*.05 + p[0]), Z(z + p[1])]), 1.5, 1.8, hex('#ff6600')); }
+  for (const sz of [-1, 1]) prism(rect(.4, .3).map(p => [X(p[0]), Z(sz*5.5 + p[1])]), 2.6, 2.9, hex('#ff6600'));
+  // basketball: 28.65 x 15.24 m court, centre circle, keys, three-point arcs, hoops
+  grp('bb'); lgrp('bb');
+  prism(rect(28.65, 15.24).map(p => [X(p[0]), Z(p[1])]), .35, .45, C.court);
+  loop(rect(28.65, 15.24).map(p => [X(p[0]), Z(p[1])]), .55, W8); line2(0,-7.62,0,7.62);
+  loop(arc(1.83, 0, Math.PI*2, 24).slice(0,-1).map(p => [X(p[0]), Z(p[1])]), .55, W8);
+  for (const sgn of [-1, 1]) { const ex = sgn*14.325, kx = ex - sgn*5.8, hx = ex - sgn*1.6;
+    loop([[ex,-2.44],[kx,-2.44],[kx,2.44],[ex,2.44]].map(p => [X(p[0]), Z(p[1])]), .55, W8);
+    const a3 = arc(6.75, -Math.PI/2*.88, Math.PI/2*.88, 20).map(([a, b]) => [X(hx - sgn*a), Z(b)]); a3.slice(1).forEach((p, i) => line([a3[i][0],.55,a3[i][1]], [p[0],.55,p[1]], W8));
+    prism(rect(.3, .3).map(p => [X(ex + sgn*1.2 + p[0]), Z(p[1])]), .45, 3.4, hex('#555550'));
+    prism(rect(.12, 1.83).map(p => [X(ex - sgn*1.2 + p[0]), Z(p[1])]), 2.9, 3.95, hex('#e8e8e0'));
+    loop(arc(.23, 0, Math.PI*2, 12).slice(0,-1).map(p => [X(hx + p[0]), Z(p[1])]), 3.05, [1,.4,0,1]); }
+  // move everything built above from local coordinates onto the real footprint
+  for (const k of ['roof','arena','vb','bb']) { const g = G[k], l = LG[k];
+    for (let i = m0[k][0]; i < g.p.length; i += 3) { const x = g.p[i], z = g.p[i+2]; g.p[i] = cx + x*ca - z*sa; g.p[i+2] = cz + x*sa + z*ca; const nx = g.n[i], nz = g.n[i+2]; g.n[i] = nx*ca - nz*sa; g.n[i+2] = nx*sa + nz*ca; }
+    if (l) for (let i = m0[k][1]; i < l.p.length; i += 3) { const x = l.p[i], z = l.p[i+2]; l.p[i] = cx + x*ca - z*sa; l.p[i+2] = cz + x*sa + z*ca; } }
+  grp('roof'); cap(SQw, h, C.roof);
+  const W = ([x, z]) => [cx + x*ca - z*sa, cz + x*sa + z*ca];
+  CAMS.push(...[[-9.9,-4.9,'Pylon cam'],[9.9,-4.9,'Pylon cam'],[-9.9,4.9,'Pylon cam'],[9.9,4.9,'Pylon cam'],[0,-5.5,'Net cam'],[0,5.5,'Net cam']].map(([x, z, n], i) => ({n, y: i < 4 ? 1.8 : 2.9, p: W([x, z])})));
+  FEAT.push({n:'Scorer’s table', y:1.4, p: W([0, 13.2]), v:'stegeman'}, {n:'Video board', y:20, p: W([0, 0]), v:'stegeman'});
+  grp('base'); lgrp('base');
+})();
+// ball diamond: grass fan, infield, bases, mound, foul lines, warning track, wall, dugouts, scoreboard, batter's eye
+function diamond(hx, hz, a, o) { const DUG = [], DC = o.dc ? hex(o.dc) : C.dirt; const Q = pts => rot(pts, hx, hz, a), b = o.base/Math.SQRT2, F = o.fence, own = !o.custom;
+  if (own) { EXC.push({c: rot([[o.fence*.5, 0]], hx, hz, a)[0], r: o.fence*.78});
+  prism(Q([[0,0], ...arc(F, -Math.PI/4, Math.PI/4, 28)]), 0, .5, C.grass);
+  for (let k = 1; k < 7; k += 2) prism(Q([...arc(F*k/7, -Math.PI/4, Math.PI/4, 20), ...arc(F*(k+1)/7, -Math.PI/4, Math.PI/4, 20).reverse()]), .5, .53, hex('#6fb562'));
+  prism(Q([...arc(F-6, -Math.PI/4, Math.PI/4, 28), ...arc(F-1, -Math.PI/4, Math.PI/4, 28).reverse()]), .5, .6, C.dirt); }
+  prism(Q(arc(b*1.55, -Math.PI/4, Math.PI/4, 18).concat([[0,0]])), .5, .62, DC);
+  if (!o.allDirt) prism(Q([[0,0],[b,-b],[2*b,0],[b,b]].map(([p, q]) => [p*.74 + b*.26, q*.74])), .62, .66, C.grass);
+  prism(Q(arc(o.mound > 15 ? 2.75 : 2.4, 0, Math.PI*2, 14).slice(0,-1).map(([p, q]) => [p + o.mound, q])), .62, o.allDirt ? .7 : .95, o.allDirt ? hex('#e6dccb') : DC);
+  prism(Q(arc(4, 0, Math.PI*2, 14).slice(0,-1)), .62, .7, DC);
+  for (const [p, q] of [[b,-b],[2*b,0],[b,b]]) prism(Q(rect(.6, .6).map(([x, z]) => [p + x, q + z])), .66, .9, hex('#ffffff'));
+  prism(Q(rect(.6, .6)), .7, .8, hex('#ffffff'));
+  for (const sg of [-1, 1]) { const FL = own ? F : o.lines[sg < 0 ? 0 : 1], e = [FL*Math.cos(Math.PI/4), sg*FL*Math.sin(Math.PI/4)], q = Q([[0,0], e]); line([q[0][0],.75,q[0][1]], [q[1][0],.75,q[1][1]], [1,1,1,.95]);
+    const fp = Q([[e[0]*1.01, e[1]*1.01]])[0]; prism(rect(.5, .5).map(([x, z]) => [fp[0]+x, fp[1]+z]), 0, 16, hex('#f2c200'));
+    const t = sg*Math.PI/4, d = o.base*.72, nx = Math.cos(t + sg*Math.PI/2), nz = Math.sin(t + sg*Math.PI/2), px = Math.cos(t)*d + nx*8, pz = Math.sin(t)*d + nz*8;
+    prism(Q(rect(o.base*.45, 3.2).map(([x, z]) => [px + x*Math.cos(t) - z*Math.sin(t), pz + x*Math.sin(t) + z*Math.cos(t)])), 0, 2.4, hex('#24452f'));
+    DUG.push([px, pz]); }
+  if (own) { const w0 = Q(arc(F, -Math.PI/4, Math.PI/4, 28)), w1 = Q(arc(F + 1.5, -Math.PI/4, Math.PI/4, 28));
+  for (let i = 0; i < w0.length-1; i++) prism([w0[i], w0[i+1], w1[i+1], w1[i]], 0, 3, hex('#1f4a33'));
+  prism(Q(arc(F + 1.5, -.12, .12, 6).concat(arc(F + 4, .12, -.12, 6))), 0, F/9, hex('#17382a'));
+  const sb = Q([[Math.cos(.42)*(F+14), Math.sin(.42)*(F+14)]])[0], sbA = a + .42 + Math.PI/2, c = Math.cos(sbA), sn = Math.sin(sbA);
+  prism(rect(F/6, 1.2).map(([x, z]) => [sb[0] + x*c - z*sn, sb[1] + x*sn + z*c]), F/14, F/14 + F/12, hex('#1d1d20'));
+  for (const sg of [-1, 1]) prism(rect(.6, .6).map(([x, z]) => [sb[0] + sg*F/16*c + x, sb[1] + sg*F/16*sn + z]), 0, F/14, hex('#555550'));
+  if (o.stand) { const s0 = Q(arc(o.base*.85, Math.PI*.62, Math.PI*1.38, 12)), s1 = Q(arc(o.base*1.6, Math.PI*.62, Math.PI*1.38, 12));
+    for (let i = 0; i < s0.length-1; i++) prism([s0[i], s0[i+1], s1[i+1], s1[i]], 0, 7, hex('#a3262b'), hex('#b33a42')); }
+  loop(Q([[0,0], ...arc(F, -Math.PI/4, Math.PI/4, 28)]), .7, [.1,.1,.1,.18]);
+  for (const t of [-.55, -.2, .2, .55]) { const p = Q([[Math.cos(t)*(F+14), Math.sin(t)*(F+14)]])[0]; tower(p[0], p[1], o.tw, a + t + Math.PI/2); }
+  for (const t of [-1.2, 1.2]) { const p = Q([[Math.cos(t)*o.base*1.5, Math.sin(t)*o.base*1.5]])[0]; tower(p[0], p[1], o.tw - 2, a + t + Math.PI/2); } }
+  const L = (n, p) => FEAT.push({n, y: 3, p: Q([p])[0], v: o.id});
+  L('Home plate', [-2, 0]); L('Dugout', DUG[0]); L('Dugout', DUG[1]); if (own) L('Scoreboard', [Math.cos(.42)*(F+14), Math.sin(.42)*(F+14)]);
+}
+// light tower: pole with a lamp head
+const tower = (x, z, h, face) => { prism(rect(1.2, 1.2).map(p => [x+p[0], z+p[1]]), 0, h, hex('#8a8a84')); const c = Math.cos(face), sn = Math.sin(face);
+  prism(rect(1.4, 7).map(([a, b]) => [x + a*c - b*sn, z + a*sn + b*c]), h, h+3.5, hex('#4a4a46')); };
+// shared builders: offset polylines, one-sided faces, convex clipping and stepped seating
+// offset an open polyline to its right by d (screen and map share x east, z south)
+const off = (P, d) => P.map((p, i) => { const nrm = (u, v) => { const dx = v[0]-u[0], dz = v[1]-u[1], l = Math.hypot(dx, dz); return [-dz/l, dx/l]; };
+  const n0 = i > 0 ? nrm(P[i-1], p) : null, n1 = i < P.length-1 ? nrm(p, P[i+1]) : null; let n = n0 && n1 ? [n0[0]+n1[0], n0[1]+n1[1]] : (n0 || n1);
+  const l = Math.hypot(...n); n = [n[0]/l, n[1]/l]; const k = n0 && n1 ? 1/Math.max(.5, n[0]*n0[0] + n[1]*n0[1]) : 1; return [p[0] + n[0]*d*k, p[1] + n[1]*d*k]; });
+const face = (a, b, c, d, col, want) => { const u = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], w = [c[0]-a[0], c[1]-a[1], c[2]-a[2]], n = [u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]];
+  if (n[0]*want[0] + n[1]*want[1] + n[2]*want[2] < 0) quad(d, c, b, a, col); else quad(a, b, c, d, col); };
+const clip = (S, P) => { let sg = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i+1)%P.length]; sg += p[0]*q[1] - q[0]*p[1]; } sg = Math.sign(sg);
+  let out = S; for (let i = 0; i < P.length && out.length; i++) { const A = P[i], B = P[(i+1)%P.length], ins = p => sg*((B[0]-A[0])*(p[1]-A[1]) - (B[1]-A[1])*(p[0]-A[0])) >= 0, inp = out; out = [];
+    for (let k = 0; k < inp.length; k++) { const p = inp[k], q = inp[(k+1)%inp.length], pi = ins(p), qi = ins(q);
+      if (pi) out.push(p); if (pi !== qi) { const d1 = (B[0]-A[0])*(p[1]-A[1]) - (B[1]-A[1])*(p[0]-A[0]), d2 = (B[0]-A[0])*(q[1]-A[1]) - (B[1]-A[1])*(q[0]-A[0]), t = d1/(d1-d2); out.push([p[0] + (q[0]-p[0])*t, p[1] + (q[1]-p[1])*t]); } } } return out; };
+function stand(front, o) { const D = o.D, NR = o.NR, rise = o.rise || .55, g = o.gap == null ? 2 : o.gap, y0b = o.y0 || 1, rows = [];
+  for (let r = 0; r <= NR; r++) rows.push(off(front, g + D*r/NR));
+  if (g > 0) prism(front.concat(off(front, g).reverse()), 0, y0b + .4, hex('#24452f'));
+  const ca = hex(o.c1 || '#a3262b'), cb = hex(o.c2 || '#8c1f24'), rs = hex(o.cr || '#6e191d');
+  for (let r = 1; r <= NR; r++) { const A = rows[r-1], B = rows[r], y0 = y0b + (r-1)*rise, y1 = y0b + r*rise, col = r === o.mid ? hex('#bdb9ae') : r % 2 ? ca : cb;
+    for (let i = 0; i < A.length-1; i++) { const nx = -(B[i][0]-A[i][0]), nz = -(B[i][1]-A[i][1]);
+      face([A[i][0],y0,A[i][1]], [A[i+1][0],y0,A[i+1][1]], [A[i+1][0],y1,A[i+1][1]], [A[i][0],y1,A[i][1]], rs, [nx, 0, nz]);
+      face([A[i][0],y1,A[i][1]], [A[i+1][0],y1,A[i+1][1]], [B[i+1][0],y1,B[i+1][1]], [B[i][0],y1,B[i][1]], col, [0, 1, 0]); } }
+  for (let i = 0; i < front.length; i += o.aisle || 1) { if (i === 0 || i === front.length-1) continue; const p0 = rows[0][i], p1 = rows[NR][i]; line([p0[0],y0b + .1,p0[1]], [p1[0],y0b + NR*rise + .1,p1[1]], [1,1,1,.6]); }
+  const back = rows[NR], back2 = off(front, g + D + (o.bw || 3)), topY = y0b + NR*rise;
+  for (let i = 0; i < back.length-1; i++) { const p = back[i], q = back[i+1], p2 = back2[i], q2 = back2[i+1];
+    face([p[0],0,p[1]], [q[0],0,q[1]], [q[0],topY + 1.2,q[1]], [p[0],topY + 1.2,p[1]], hex('#b9ab90'), [p[0]-p2[0], 0, p[1]-p2[1]]);
+    prism([p, q, q2, p2], 0, topY + (o.roof ? 4 : 1.2), hex(o.wc || '#c9b796'), hex('#a8a39a')); }
+  if (o.roof) { const roofIn = off(front, g + D*(1 - o.roof)), rc = hex(o.rc || '#d6d8da');
+    for (let i = 0; i < roofIn.length-1; i++) { const p = roofIn[i], q = roofIn[i+1], p2 = back2[i], q2 = back2[i+1];
+      face([p[0],topY + 5.5,p[1]], [q[0],topY + 5.5,q[1]], [q2[0],topY + 6.5,q2[1]], [p2[0],topY + 6.5,p2[1]], rc, [0, 1, 0]);
+      line([p[0],topY + 5.6,p[1]], [q[0],topY + 5.6,q[1]], [.1,.1,.1,.35]);
+      if (i % 2 === 0) { const m = roofIn[i]; prism(rect(.4, .4).map(([x, z]) => [m[0]+x, m[1]+z]), topY, topY + 5.5, hex('#8a8a84')); } } }
+  return { rows, topY, back2 };
+}
+// Foley Field: traced from Google Earth (top-down, 0.337 m per pixel, centre 33.940858 N 83.380378 W)
+(() => { const [gx, gz] = toXZ(33.940858, -83.380378), GE = ([x, y]) => [gx + (x-400)*.337, gz + (y-300)*.337], GL = a => a.map(GE);
+  const [hx, hz] = GE([262, 244]), a = .343;
+  // playing surface: red warning track everywhere, grass inset; wall from the left-field pole round to the right-field pole
+  const wall = GL([[548,100],[562,150],[578,210],[594,270],[605,325],[606,385],[560,410],[500,438],[440,465],[400,482],[372,492]]);
+  const surf = GL([[233,226],[320,192],[400,160],[470,128],[543,94]]).concat(wall).concat(GL([[340,455],[305,400],[268,330],[240,275],[228,252]]));
+  prism(surf, 0, .45, hex('#b8473b'));
+  const ctr = centroid(surf), grass = surf.map(([x, z]) => { const dx = x-ctr[0], dz = z-ctr[1], l = Math.hypot(dx, dz); return [x - dx/l*4.6, z - dz/l*4.6]; });
+  prism(grass, .45, .5, C.grass);
+  // mowing stripes parallel to the line to centre field, clipped to the grass
+  const ca = Math.cos(a), sa = Math.sin(a);
+  for (let k = -12; k < 12; k += 2) { const S = [[-20, k*6], [160, k*6], [160, k*6+6], [-20, k*6+6]].map(([u, v]) => [hx + u*ca - v*sa, hz + u*sa + v*ca]), c2 = clip(S, grass); if (c2.length > 2) prism(c2, .5, .53, hex('#6fb562')); }
+  diamond(hx, hz, a, {base:27.43, fence:110, mound:18.44, tw:30, id:'foley', custom:true, lines:[107, 92]});
+  // outfield wall, padded and green, taller in centre field; batter's eye and the right-centre scoreboard
+  for (let i = 0; i < wall.length-1; i++) { const p = wall[i], q = wall[i+1], dx = q[0]-p[0], dz = q[1]-p[1], l = Math.hypot(dx, dz), n = [dz/l*1.2, -dx/l*1.2];
+    prism([p, q, [q[0]-n[0], q[1]-n[1]], [p[0]-n[0], p[1]-n[1]]], 0, i >= 3 && i <= 6 ? 3.6 : 2.6, hex('#1f4a33')); }
+  { const P = GL([[604,365],[614,368],[612,404],[566,424],[562,414]]); prism(P, 0, 9, hex('#17382a')); }
+  { const c = GE([628, 322]), t = Math.atan2(hz - c[1], hx - c[0]) + Math.PI/2, cc = Math.cos(t), sn = Math.sin(t), Rr = (w, d) => rect(w, d).map(([x, z]) => [c[0] + x*cc - z*sn, c[1] + x*sn + z*cc]);
+    prism(Rr(16, 1.4), 6, 14, hex('#1d1d20')); prism(Rr(14.6, 1.5), 8.6, 13.2, hex('#2b3f63')); for (const sg of [-1, 1]) prism(rect(.8, .8).map(([x, z]) => [c[0] + sg*6*cc + x, c[1] + sg*6*sn + z]), 0, 6, hex('#555550'));
+    FEAT.push({n:'Scoreboard', y:15, p:c, v:'foley'}); }
+  // bullpen beyond the left-field stands
+  prism(GL([[408,120],[455,104],[465,132],[418,150]]), 0, .4, hex('#6fb562'));
+  // grandstand: one continuous bowl wrapping from the left-field line, round home plate, down the right-field line
+  const front = GL([[452,136],[400,157],[320,188],[250,214],[234,224],[226,240],[228,258],[240,280],[268,332],[305,398]]);
+  const D = 21, { topY, back2 } = stand(front, {D, NR:16, mid:8, roof:.55});
+  // press box on the roof behind home plate
+  { const P = off(front, 2 + D*.6).slice(3, 8).concat(back2.slice(3, 8).reverse()); prism(P, topY + 6.5, topY + 10.5, hex('#2b3f63'), hex('#e4e6e8'));
+    const P2 = off(front, 2 + D*.6).slice(3, 8); for (let i = 0; i < P2.length-1; i++) { const p = P2[i], q = P2[i+1]; line([p[0],topY + 8.6,p[1]], [q[0],topY + 8.6,q[1]], [1,1,1,.5]); }
+    FEAT.push({n:'Press box', y:topY + 11, p:P2[2], v:'foley'}); }
+  // clubhouse and the white-roofed buildings behind the stands
+  prism(GL([[272,438],[318,428],[334,482],[286,494]]), 0, 7, hex('#c9b796'), hex('#eceeef'));
+  EXC.push({p: GL([[262,428],[322,418],[344,488],[282,504]])});
+  prism(GL([[360,95],[425,72],[440,112],[378,135]]), 0, 12, hex('#c9b796'), hex('#e9ebec'));
+  // light towers outside the stands and the wall
+  for (const [p, q] of [[[300,96],0],[[470,82],0],[[640,200],0],[[640,400],0],[[470,512],0],[[180,330],0]]) { const P = GE(p); tower(P[0], P[1], 32, Math.atan2(hz - P[1], hx - P[0]) + Math.PI/2); }
+  // keep trees and county footprints out of the ballpark
+  const zone = GL([[150,190],[300,90],[470,60],[560,80],[630,300],[630,420],[380,520],[260,430],[160,330]]);
+  EXC.push({p: zone}); REPL.push(zone);
+  const fc = GE([430, 300]); V.foley.x = fc[0]; V.foley.z = fc[1];
+  FEAT.push({n:'Grandstand', y:12, p:GE([200, 250]), v:'foley'});
+})();
+// Jack Turner Softball Stadium: traced from Google Earth (0.347 m per pixel); home plate on the south side, field opening north
+(() => { const [gx, gz] = toXZ(33.91122, -83.37986), GE = ([x, y]) => [gx + (x-400)*.347, gz + (y-300)*.347], GL = a => a.map(GE);
+  const [hx, hz] = GE([400, 405]), a = -1.649, DC = '#cf7446', ca = Math.cos(a), sa = Math.sin(a), L = (u, v) => [hx + u*ca - v*sa, hz + u*sa + v*ca];
+  const surf = GL([[272,330],[290,275],[330,240],[400,222],[470,240],[505,275],[520,310],[500,350],[470,395],[430,422],[400,428],[370,422],[330,395],[300,365]]);
+  prism(surf, 0, .45, hex(DC));
+  // outfield grass: inside the track, between the foul lines, beyond the infield arc
+  const arcP = []; for (let k = 0; k <= 40; k++) { const ph = Math.PI*(1 - k/40) - Math.PI/2, u = 13.11 + 18.29*Math.cos(ph), v = 18.29*Math.sin(ph); if (Math.abs(Math.atan2(v, u)) <= Math.PI/4 + .001) arcP.push(L(u, v)); }
+  const grass = [L(38, -38)].concat(GL([[298,285],[336,252],[400,235],[464,252],[498,285]]), [L(38, 38)], arcP);
+  prism(grass, .45, .5, C.grass);
+  for (let k = 1; k < 7; k += 2) { const band = []; for (let t = -45; t <= 45; t += 5) { const r0 = 31 + k*4.2, th = t*Math.PI/180; band.push([r0*Math.cos(th), r0*Math.sin(th)]); }
+    for (let t = 45; t >= -45; t -= 5) { const r1 = 31 + (k+1)*4.2, th = t*Math.PI/180; band.push([r1*Math.cos(th), r1*Math.sin(th)]); }
+    const P = clip(band.map(([u, v]) => L(u, v)), GL([[298,285],[336,252],[400,235],[464,252],[498,285],[505,320],[400,405],[290,320]])); if (P.length > 2) prism(P, .5, .53, hex('#6fb562')); }
+  diamond(hx, hz, a, {base:18.29, fence:60, mound:13.11, tw:24, id:'softball', custom:true, lines:[55, 55], allDirt:true, dc:DC});
+  const wall = GL([[272,330],[290,275],[330,240],[400,222],[470,240],[505,275],[520,310]]);
+  for (let i = 0; i < wall.length-1; i++) { const p = wall[i], q = wall[i+1], dx = q[0]-p[0], dz = q[1]-p[1], l = Math.hypot(dx, dz), n = [dz/l, -dx/l];
+    prism([p, q, [q[0]+n[0], q[1]+n[1]], [p[0]+n[0], p[1]+n[1]]], 0, 2.4, hex('#1f4a33')); }
+  // grandstand wrapping home plate under the white roofs, and the outfield bleachers
+  const front = GL([[300,365],[330,395],[370,419],[400,427],[430,421],[470,395],[500,352]]);
+  const { topY, back2 } = stand(front, {D:13, NR:12, roof:.7, gap:1.5, rc:'#eceeef'});
+  { const pb = off(front, 1.5 + 13*.55).slice(2, 5).concat(back2.slice(2, 5).reverse()); prism(pb, topY + 6.5, topY + 9.5, hex('#2b3f63'), hex('#e4e6e8')); FEAT.push({n:'Press box', y:topY + 10, p:off(front, 9)[3], v:'softball'}); }
+  stand(GL([[405,221],[368,227],[330,238]]), {D:8, NR:7, gap:.8, rise:.5, c1:'#b9bcc0', c2:'#a9adb2', cr:'#7d8186', wc:'#b9bcc0'});
+  FEAT.push({n:'Grandstand', y:topY + 7, p:GE([400, 470]), v:'softball'}, {n:'Outfield bleachers', y:5, p:GE([368, 212]), v:'softball'});
+  // indoor practice facility, clubhouse and bullpen buildings
+  prism(GL([[220,142],[322,168],[290,250],[195,215]]), 0, 13, hex('#c9c3b5'), hex('#7d8ea6'));
+  prism(GL([[180,225],[285,265],[255,345],[158,315]]), 0, 11, hex('#c9c3b5'), hex('#8796ab'));
+  prism(GL([[238,335],[300,346],[294,396],[234,386]]), 0, 9, hex('#b9ab90'), hex('#3d4148'));
+  prism(GL([[310,486],[420,502],[415,565],[300,560]]), 0, 8, hex('#c9b796'), hex('#c8cacc'));
+  prism(GL([[495,305],[530,318],[518,352],[485,340]]), 0, 3, hex('#b9ab90'), hex('#b0453b'));
+  FEAT.push({n:'Bullpen', y:4, p:GE([508, 328]), v:'softball'});
+  for (const p of [[280,255],[520,252],[262,392],[530,388]]) { const P = GE(p); tower(P[0], P[1], 26, Math.atan2(hz - P[1], hx - P[0]) + Math.PI/2); }
+  const zone = GL([[150,130],[340,150],[560,190],[560,420],[440,580],[290,580],[150,350]]); EXC.push({p: zone}); REPL.push(zone);
+  const c = GE([400, 330]); V.softball.x = c[0]; V.softball.z = c[1];
+})();
+// Turner Soccer Complex: traced from Google Earth (0.35 m per pixel); the pitch runs west-north-west to east-south-east, grandstand on the north-east side
+(() => { const [gx, gz] = toXZ(33.910405, -83.380870), GE = ([x, y]) => [gx + (x-400)*.35, gz + (y-300)*.35], GL = a => a.map(GE);
+  const [cx, cz] = GE([399, 332]), a = .5535, ca = Math.cos(a), sa = Math.sin(a), P = ([x, z]) => [cx + z*ca - x*sa, cz + z*sa + x*ca];
+  V.turner.x = cx; V.turner.z = cz;
+  const fence = GL([[318,147],[595,318],[478,490],[205,322]]);
+  prism(fence, 0, .3, C.grass2); prism(rect(68, 105).map(P), .3, .5, C.grass);
+  for (let k = -5; k < 5; k++) if (k % 2 === 0) prism([[-34,k*10.5],[34,k*10.5],[34,(k+1)*10.5],[-34,(k+1)*10.5]].map(P), .5, .55, hex('#6fb562'));
+  loop(fence, 2.2, [.15,.15,.15,.55]); for (const p of fence) prism(rect(.3, .3).map(([x, z]) => [p[0]+x, p[1]+z]), 0, 2.4, hex('#3a3a3a'));
+  const Wl = [1,1,1,.9]; loop(rect(68, 105).map(P), .7, Wl); { const A = P([-34, 0]), B = P([34, 0]); line([A[0],.7,A[1]], [B[0],.7,B[1]], Wl); }
+  loop(arc(9.15, 0, Math.PI*2, 28).slice(0,-1).map(P), .7, Wl);
+  for (const sg of [-1, 1]) { loop([[-20.15,sg*52.5],[20.15,sg*52.5],[20.15,sg*(52.5-16.5)],[-20.15,sg*(52.5-16.5)]].map(P), .7, Wl);
+    loop([[-9.16,sg*52.5],[9.16,sg*52.5],[9.16,sg*(52.5-5.5)],[-9.16,sg*(52.5-5.5)]].map(P), .7, Wl);
+    { const D = []; for (let k = 0; k <= 12; k++) { const ph = -.93 + 1.86*k/12; D.push(P([9.15*Math.sin(ph), sg*(41.5 - 9.15*Math.cos(ph))])); } for (let k = 0; k < D.length-1; k++) line([D[k][0],.7,D[k][1]], [D[k+1][0],.7,D[k+1][1]], Wl); }
+    prism(rect(7.32, 2).map(p => P([p[0], sg*53.5 + p[1]])), .5, 2.44, hex('#f4f4ee')); }
+  for (const [x, z] of [[-34,-52.5],[34,-52.5],[-34,52.5],[34,52.5]]) { const q = P([x, z]); prism(rect(.15, .15).map(p => [q[0]+p[0], q[1]+p[1]]), .5, 2, hex('#ff6600')); }
+  // covered grandstand on the north-east touchline
+  const front = GL([[535,270],[460,230],[385,190]]);
+  const { topY } = stand(front, {D:11, NR:10, roof:.95, gap:1.2, rc:'#eceeef', aisle:1});
+  { const pb = off(front, 1.2 + 11*.5).concat(off(front, 1.2 + 11 + 3).reverse()); prism(pb.slice(0), topY + 6.5, topY + 9, hex('#2b3f63'), hex('#e4e6e8')); }
+  // covered team benches on the far touchline
+  for (const sg of [-1, 1]) { const B = rect(2, 11).map(([x, z]) => P([38.5 + x, sg*9 + z])); prism(B, 0, 2.4, hex('#1f3b2a'), hex('#24452f')); }
+  for (const [x, z] of [[40,-40],[40,40],[-46,-48],[-46,48]]) { const q = P([x, z]); tower(q[0], q[1], 26, a + Math.PI/2); }
+  { const q = P([0, 62]), t = a; prism(rect(1, 14).map(([x, z]) => [q[0] + x*Math.cos(t) - z*Math.sin(t), q[1] + x*Math.sin(t) + z*Math.cos(t)]), 5, 11, hex('#1d1d20'));
+    for (const sg of [-1, 1]) prism(rect(.5, .5).map(([x, z]) => [q[0] + sg*5*Math.cos(t + Math.PI/2) + x, q[1] + sg*5*Math.sin(t + Math.PI/2) + z]), 0, 5, hex('#555550')); }
+  // support building and car park to the north-west
+  prism(GL([[120,215],[195,250],[170,300],[110,275]]), 0, 7, hex('#c9b796'), hex('#e7e9ea'));
+  prism(GL([[150,92],[318,82],[318,140],[232,238],[150,226]]), 0, .2, hex('#7a7b7e'));
+  { const A = GE([160, 100]), B = GE([300, 220]); for (let z = A[1] + 3; z < B[1] - 3; z += 15) for (let x = A[0] + 2; x < B[0] - 2; x += 2.7) if (inPolyG(x, z, GL([[150,92],[318,82],[318,140],[232,238],[150,226]]))) line([x,.3,z], [x,.3,z + 5.2], [1,1,1,.5]); }
+  FEAT.push({n:'Team benches', y:3, p:P([39, 0]), v:'turner'}, {n:'Grandstand', y:topY + 8, p:GE([470, 215]), v:'turner'}, {n:'Scoreboard', y:11.5, p:P([0, 62]), v:'turner'});
+  const zone = GL([[300,120],[420,120],[640,300],[490,520],[190,340]]); EXC.push({p: zone}, {p: GL([[140,80],[330,70],[330,150],[240,250],[100,300],[100,200]])}); REPL.push(GL([[370,130],[575,240],[540,300],[360,200]]));
+})();
+// soft ground shadow: footprint swept away from the light (opaque, slightly darker than the ground)
+const SHC = hex('#a9bf8c'), SX = .42, SZ = -.32;
+function shadow(F, h, y = .04) { const S = F.map(([x, z]) => [x + SX*h, z + SZ*h]);
+  for (let i = 0; i < F.length; i++) { const a = F[i], b = F[(i+1)%F.length], c = S[(i+1)%F.length], d = S[i];
+    const T = [[a[0],y,a[1]], [b[0],y,b[1]], [c[0],y,c[1]], [d[0],y,d[1]]]; const up = (p, q, r) => { const u = [q[0]-p[0], q[2]-p[2]], w = [r[0]-p[0], r[2]-p[2]]; return u[1]*w[0] - u[0]*w[1] >= 0; };
+    up(T[0], T[1], T[2]) ? tri(T[0], T[1], T[2], SHC) : tri(T[0], T[2], T[1], SHC); up(T[0], T[2], T[3]) ? tri(T[0], T[2], T[3], SHC) : tri(T[0], T[3], T[2], SHC); }
+  cap(S, y, SHC); }
+// every other campus building: extruded county footprint, height estimated from floor area
+{ let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  for (const F of FOOT.list) { const A = areaOf(F); if (A < 60) continue; { const [qx, qz] = centroid(F); if (REPL.some(P => PIN(qx, qz, P))) continue; } const h = Math.min(32, 7 + Math.sqrt(A)*.22) * (.85 + rnd()*.3), t = .92 + rnd()*.08;
+    const BR = ['#b5654f','#c27b5e','#a85a45','#cf9a73','#d6c4a2','#bb7258','#c8b08a'], wall = hex(BR[Math.floor(rnd()*BR.length)]).map(c => c*t), top = hex(rnd() < .5 ? '#8e8f8c' : '#a7a59e').map(c => c*(.95 + rnd()*.05));
+    for (let i = 0; i < F.length; i++) { const a = F[i], b = F[(i+1)%F.length]; quad([a[0],0,a[1]], [b[0],0,b[1]], [b[0],h,b[1]], [a[0],h,a[1]], wall); }
+    cap(F, h, top); loop(F, h+.15, [.1,.1,.1,.16]); shadow(F, h); } }
+// streets: flat ribbons with a soft centre line
+for (const st of STREETS) { const pts = st.p.map(([lo, la]) => toXZ(la, lo)), hw = st.m ? 7 : 5, col = st.m ? hex('#76767a') : hex('#8b8b8e');
+  st.xz = pts;
+  for (let i = 0; i < pts.length-1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i+1], dx = x1-x0, dz = z1-z0, l = Math.hypot(dx, dz) || 1, nx = -dz/l*hw, nz = dx/l*hw;
+    quad([x0-nx,.12,z0-nz], [x1-nx,.12,z1-nz], [x1+nx,.12,z1+nz], [x0+nx,.12,z0+nz], col);
+    line([x0,.3,z0], [x1,.3,z1], [1,1,.85, st.m ? .55 : .3]); } }
+for (const m of LANDMARKS) { [m.x, m.z] = toXZ(m.lat, m.lon); loop(arc(9, 0, Math.PI*2, 20).slice(0,-1).map(([a, b]) => [m.x+a, m.z+b]), .4, [.1,.1,.1,.5]); }
+// grounds read from the aerial: track, practice fields, training-facility roofs, tennis, parking
+{ const poly = (pts, y0, y1, col, top) => { prism(pts.map(([x, y]) => PX(x, y)), y0, y1, col, top); EXC.push({p: pts.map(([x, y]) => PX(x, y))}); };
+  // track and sports field: standard 400 m oval laid on the aerial's position and angle
+  const [tx, tz] = PX(582, 290), ta = -.48, T = (r, n) => { const out = []; for (let i = 0; i <= n; i++) { const t = -Math.PI/2 + Math.PI*i/n; out.push([42.2 + Math.cos(t)*r, Math.sin(t)*r]); } for (let i = 0; i <= n; i++) { const t = Math.PI/2 + Math.PI*i/n; out.push([-42.2 + Math.cos(t)*r, Math.sin(t)*r]); } return rot(out, tx, tz, ta); };
+  prism(T(47.5, 20), 0, .35, hex('#b8473b')); prism(T(36.5, 20), .35, .45, C.grass);
+  for (let l = 1; l < 8; l++) loop(T(36.5 + l*1.22, 20), .4, [1,1,1,.45]);
+  loop(rot(rect(100, 64), tx, tz, ta), .5, [1,1,1,.8]); EXC.push({c:[tx, tz], r: 95});
+  FEAT.push({n:'Track & sports field', y:2, p:[tx, tz], v:'*'});
+  // practice fields, traced from Google Earth (0.43 m per pixel): two grass fields with a turf strip between, kept clear of the road to the east
+  { const [qx, qz] = toXZ(33.943, -83.38), GP = ([x, y]) => [qx + (x-400)*.43, qz + (y-300)*.43];
+    const F1 = [[262,82],[430,82],[466,152],[330,220]].map(GP), F2 = [[386,242],[476,194],[614,404],[520,466]].map(GP), TS = [[330,220],[466,152],[476,194],[386,242]].map(GP);
+    for (const F of [F1, F2]) { prism(F, 0, .3, hex('#6fb562')); EXC.push({p: F}); loop(F, .4, [1,1,1,.8]);
+      const [u0, u1] = [F[0], F[1]], dx = u1[0]-u0[0], dz = u1[1]-u0[1], l = Math.hypot(dx, dz), ux = dx/l, uz = dz/l;
+      for (let k = 0; k < 14; k += 2) { const S = [[-40, 0], [200, 0], [200, 9], [-40, 9]].map(([a, b]) => [u0[0] + ux*a - uz*(b + k*9), u0[1] + uz*a + ux*(b + k*9)]), C2 = clip(S, F); if (C2.length > 2) prism(C2, .3, .33, hex('#7cc06d')); } }
+    prism(TS, 0, .32, hex('#3f9a7a')); EXC.push({p: TS});
+    { const m = (a, b) => [(a[0]+b[0])/2, (a[1]+b[1])/2], A = m(F2[0], F2[1]), B = m(F2[3], F2[2]), Cc = m(A, B); line([m(F2[0], F2[3])[0],.4,m(F2[0], F2[3])[1]], [m(F2[1], F2[2])[0],.4,m(F2[1], F2[2])[1]], [1,1,1,.8]); }
+    FEAT.push({n:'Practice fields', y:2, p:GP([470, 300]), v:'*'}); }
+  // large white training-facility roofs beside Butts-Mehre
+  poly([[612,345],[790,295],[882,462],[690,560]], 0, 17, hex('#d9dbdc'), hex('#f2f3f4'));
+  poly([[700,470],[835,430],[870,505],[740,560]], 17, 19, hex('#d9dbdc'), hex('#eaebec'));
+  // Dan Magill tennis: outdoor courts, indoor building
+  const courts = (x0, y0, x1, y1, n, col) => { poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]], 0, .25, hex('#2f6b4f'));
+    const w = (x1-x0)/n; for (let k = 0; k < n; k++) { const a = PX(x0 + w*k + w*.12, y0 + (y1-y0)*.12), b = PX(x0 + w*(k+1) - w*.12, y1 - (y1-y0)*.12); prism([[a[0],a[1]],[b[0],a[1]],[b[0],b[1]],[a[0],b[1]]], .25, .3, hex(col)); loop([[a[0],a[1]],[b[0],a[1]],[b[0],b[1]],[a[0],b[1]]], .35, [1,1,1,.85]); } };
+  courts(898, 735, 980, 795, 3, '#b5483a'); courts(984, 735, 1062, 795, 3, '#b5483a'); courts(900, 798, 975, 835, 3, '#3d5f9e');
+  courts(1105, 840, 1205, 900, 3, '#b5483a'); courts(1150, 922, 1202, 966, 2, '#b5483a');
+  poly([[1088,752],[1250,752],[1250,835],[1088,835]], 0, 12, hex('#b9aeb6'), hex('#9d8f9c'));
+  FEAT.push({n:'Dan Magill Tennis Complex', y:13, p:PX(1150, 800), v:'*'});
+  // surface parking with stall lines
+  const lot = (x0, y0, x1, y1) => { poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]], 0, .2, hex('#7a7b7e'));
+    const A = PX(x0, y0), B = PX(x1, y1); for (let z = A[1] + 3; z < B[1] - 3; z += 15) for (let x = A[0] + 2; x < B[0] - 2; x += 2.7) line([x,.3,z], [x,.3,z + 5.2], [1,1,1,.55]); };
+  lot(855,118,940,205); lot(1140,170,1255,300); lot(852,545,935,705); lot(960,600,1040,700); lot(1715,195,1830,330); lot(300,95,365,140); lot(278,470,378,518); lot(1250,830,1300,880);
+}
+// trees: scattered on open ground, kept off buildings, streets, fields and courts
+{ let seed = 11; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const boxes = FOOT.list.concat([FOOT.T]).map(F => { const xs = F.map(p=>p[0]), zs = F.map(p=>p[1]); return [Math.min(...xs)-4, Math.max(...xs)+4, Math.min(...zs)-4, Math.max(...zs)+4, F]; });
+  const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length-1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj-xi)*(z-zi)/(zj-zi) + xi) c = !c; } return c; };
+  const nearB = (x, z) => boxes.some(([x0, x1, z0, z1, F]) => x > x0 && x < x1 && z > z0 && z < z1 && (inPoly(x, z, F) || inPoly(x+4, z, F) || inPoly(x-4, z, F) || inPoly(x, z+4, F) || inPoly(x, z-4, F)));
+  const segD = (x, z, a, b) => { const dx = b[0]-a[0], dz = b[1]-a[1], l2 = dx*dx + dz*dz || 1; let t = ((x-a[0])*dx + (z-a[1])*dz)/l2; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - a[0] - t*dx, z - a[1] - t*dz); };
+  const nearS = (x, z) => STREETS.some(st => st.xz.some((p, i) => i < st.xz.length-1 && segD(x, z, p, st.xz[i+1]) < (st.m ? 13 : 10)));
+  const S = V.sanford, T = V.stegeman, Tu = V.turner, Sb = V.softball;
+  const venue = (x, z) => ((x-S.x)/132)**2 + ((z-S.z)/140)**2 < 1 || ((x-T.x)**2 + (z-T.z)**2) < 4900
+    || EXC.some(e => e.c ? Math.hypot(x-e.c[0], z-e.c[1]) < e.r : inPoly(x, z, e.p));
+  const regions = [[...toXZ(33.9532, -83.3850), ...toXZ(33.9375, -83.3693)], [...toXZ(33.9135, -83.3840), ...toXZ(33.9090, -83.3770)]];
+  const greens = ['#3f8a3e','#4f9a45','#2f7a38','#5ea64c','#6aae55'].map(hex), pine = hex('#28663a'), trunk = hex('#7a6248');
+  const tree = (x, z, kind, s, lite) => { const g = greens[Math.floor(rnd()*greens.length)];
+    if (!lite) prism(rect(.7*s, .7*s).map(p => [x+p[0], z+p[1]]), 0, 3*s, trunk);
+    const N = 6, ring = r => Array.from({length:N}, (_, i) => { const t = i/N*Math.PI*2 + rnd()*.3; return [x + Math.cos(t)*r, z + Math.sin(t)*r]; });
+    if (kind) { const R0 = ring(3.4*s), top = [x, 13*s, z]; R0.forEach((p, i) => { const q = R0[(i+1)%N]; tri([p[0],2.2*s,p[1]], top, [q[0],2.2*s,q[1]], pine); }); }
+    else { const R0 = ring(4.2*s), y0 = 6*s, topY = 10.5*s, botY = 2.4*s; R0.forEach((p, i) => { const q = R0[(i+1)%N];
+      tri([p[0],y0,p[1]], [x,topY,z], [q[0],y0,q[1]], g); tri([q[0],y0,q[1]], [x,botY,z], [p[0],y0,p[1]], g.map(c => c*.85)); }); }
+    if (!lite) { const sh = ring(3.6*s).map(([a, b]) => [a + SX*6*s, b + SZ*6*s]); cap(sh, .035, SHC); } };
+  // trees stand where Google Earth shows tree canopy (4 m cells), roughly one every 10 m
+  for (const lc of LC) { const raw = atob(lc.bits), [x0, z0, x1, z1] = lc.bb, cw = (x1-x0)/lc.mw, ch = (z1-z0)/lc.mh;
+    const on = (x, z) => { const i = Math.floor((x-x0)/cw), j = Math.floor((z-z0)/ch); if (i < 0 || j < 0 || i >= lc.mw || j >= lc.mh) return false; const k = j*lc.mw + i; return (raw.charCodeAt(k >> 3) >> (7 - (k & 7))) & 1; };
+    for (let x = x0; x < x1; x += 10) for (let z = z0; z < z1; z += 10) { const tx = x + rnd()*8, tz = z + rnd()*8;
+      if (!on(tx, tz) || venue(tx, tz) || nearS(tx, tz) || nearB(tx, tz)) continue;
+      const close = Math.hypot(tx - V.foley.x, tz - V.foley.z) < 420 || Math.hypot(tx - V.turner.x, tz - V.turner.z) < 300;
+      tree(tx, tz, rnd() < .2, .85 + rnd()*.55, !close); } } }
+// distance guide from the north cluster to soccer
+const dist = (a, b) => { const R = 6371e3, r = Math.PI/180, dl = (b.lat-a.lat)*r, dn = (b.lon-a.lon)*r, h = Math.sin(dl/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+const dMi = (dist(V.foley, V.turner)/1609.34).toFixed(1);
+{ const a = [V.foley.x, 1, V.foley.z+90], b = [V.turner.x, 1, V.turner.z-80]; const N = 60; for (let i = 0; i < N; i += 2) { const t0 = i/N, t1 = (i+1)/N; line(a.map((x,k)=>x+(b[k]-x)*t0), a.map((x,k)=>x+(b[k]-x)*t1), [1,.4,0,.45]); } }
+// photo pins: stems + heading wedges
+const stemH = p => ({sanford:46, stegeman:40}[p.venue] || 18);
+const W = {p:[], c:[]};
+for (const p of PHOTOS) {
+  const h = stemH(p); line([p.x,0,p.z],[p.x,h,p.z],[1,.4,0,.9]);
+  if (p.dir != null) { const r = p.venue === 'sanford' ? 22 : 16, a0 = (p.dir-20)*Math.PI/180, a1 = (p.dir+20)*Math.PI/180;
+    const q = a => [p.x + Math.sin(a)*r, 1.2, p.z - Math.cos(a)*r];
+    W.p.push(p.x,1.2,p.z, ...q(a0), ...q(a1)); for (let k = 0; k < 3; k++) W.c.push(1,.4,0,k ? .05 : .45);
+    line([p.x,1.2,p.z], q(p.dir*Math.PI/180), [1,.4,0,.7]); }
+}
+// upload
+const buf = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return b; };
+const meshes = Object.fromEntries(Object.entries(G).map(([k, g]) => [k, {p:buf(g.p), n:buf(g.n), c:buf(g.c), count:g.p.length/3}]));
+const lineset = Object.fromEntries(Object.entries(LG).map(([k, g]) => [k, {p:buf(g.p), c:buf(g.c), count:g.p.length/3}]));
+const wedges = {p:buf(W.p), c:buf(W.c), count:W.p.length/3};
+let cut = false, court = 'vb';
+const on = () => ['base', ...(cut ? ['arena', court] : ['roof'])];
+// ground layers: plain lawn colour everywhere, then land cover traced from Google Earth (grass, tree canopy, paving, roofs, clay)
+const GROUND = (() => { const mk = (x0, z0, x1, z1) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([x0,0,z0, x1,0,z0, x1,0,z1, x0,0,z0, x1,0,z1, x0,0,z1]), gl.STATIC_DRAW);
+    const u = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, u); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0, 1,0, 1,1, 0,0, 1,1, 0,1]), gl.STATIC_DRAW); return {b, u}; };
+  const tex = px => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(px)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t; };
+  const g = C.ground.map(c => Math.round(Math.min(1, c*1.079)*255));
+  const L = [{...mk(-6000, -6000, 6000, 6000), t: tex([...g, 255])}];
+  for (const lc of LC) { const o = {...mk(...lc.bb), t: tex([...g, 255])}; L.push(o);
+    const im = new Image(); im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, o.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); dirty = true; }; im.src = lc.img; }
+  return L; })();
+const attr = (pr, name, b, size) => { const loc = gl.getAttribLocation(pr, name); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); return loc; };
+
+/* ---------- camera ---------- */
+const cam = {tx:0, tz:0, ty:0, dist:3600, yaw:.32, pitch:.9};
+let goal = null;
+function persp(f, a, n, fa) { const t = 1/Math.tan(f/2), nf = 1/(n-fa); return [t/a,0,0,0, 0,t,0,0, 0,0,(fa+n)*nf,-1, 0,0,2*fa*n*nf,0]; }
+function look(e, c) { let z = [e[0]-c[0], e[1]-c[1], e[2]-c[2]]; let l = Math.hypot(...z); z = z.map(v=>v/l);
+  let x = [z[2], 0, -z[0]]; l = Math.hypot(...x); x = x.map(v=>v/l); const y = [z[1]*x[2]-z[2]*x[1], z[2]*x[0]-z[0]*x[2], z[0]*x[1]-z[1]*x[0]];
+  return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]), -(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]), -(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]), 1]; }
+const mul = (a, b) => { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k*4+j]*b[i*4+k]; o[i*4+j] = s; } return o; };
+let VP = null, eye = [0,0,0], vw = 1, vh = 1;
+function project(x, y, z) { const m = VP, w = m[3]*x + m[7]*y + m[11]*z + m[15]; if (w <= 0) return null;
+  return [((m[0]*x + m[4]*y + m[8]*z + m[12])/w*.5 + .5)*vw, (1 - ((m[1]*x + m[5]*y + m[9]*z + m[13])/w*.5 + .5))*vh]; }
+
+/* ---------- labels and pins ---------- */
+const lblBox = document.getElementById('labels');
+const vlab = VENUES.map(v => { const b = document.createElement('button'); b.className = 'lbl'; b.innerHTML = '<span class="t">' + esc(v.name) + '</span><span class="s">' + esc(v.kind) + '</span>'; b.onclick = () => select(v.id); lblBox.appendChild(b); return b; });
+const slab = []; STREETS.forEach((st, i) => { const n = st.p.length, ks = n > 24 ? [Math.floor(n*.3), Math.floor(n*.72)] : [Math.floor((n-1)/2)];
+  for (const k of ks) { const el = document.createElement('div'); el.className = 'st' + (st.m ? ' maj' : ''); el.textContent = st.n; lblBox.appendChild(el); slab.push({i, k: Math.min(k, n-2), el}); } });
+const camEl = CAMS.map(c => { const el = document.createElement('div'); el.className = 'cam'; el.textContent = c.n; lblBox.appendChild(el); return el; });
+const featEl = FEAT.map(f => { const el = document.createElement('div'); el.className = 'feat'; el.textContent = f.n; lblBox.appendChild(el); return el; });
+const lmk = LANDMARKS.map(m => { const el = document.createElement('div'); el.className = 'lm ' + m.k; el.innerHTML = '<i>' + (m.k === 'p' ? 'P' : '') + '</i><span><b>' + esc(m.n) + '</b><br>' + esc(m.a) + '</span>'; lblBox.appendChild(el); return el; });
+const dl = document.createElement('div'); dl.className = 'dist'; dl.textContent = '≈ ' + dMi + ' miles'; lblBox.appendChild(dl);
+const tip = document.getElementById('tip');
+const pins = PHOTOS.map((p, i) => { const b = document.createElement('button'); b.className = 'pin' + (p.loc === 'folder' ? ' fold' : ''); b.setAttribute('aria-label', 'Photo ' + p.n);
+  b.onclick = () => openPhoto(i); b.onmouseenter = e => { tip.textContent = p.n + ' · ' + p.cap; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 12) + 'px'; tip.style.display = 'block'; clearTimeout(tip._t); tip._t = setTimeout(() => tip.style.display = 'none', 2500); };
+  b.onmousemove = e => { tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 12) + 'px'; }; b.onmouseleave = () => tip.style.display = 'none';
+  lblBox.appendChild(b); return b; });
+
+let dirty = true, sel = null;
+function frame() {
+  requestAnimationFrame(frame);
+  if (goal) { let done = true; for (const k in goal) { const d = goal[k] - cam[k]; if (Math.abs(d) > (k === 'dist' ? .5 : .0005)) done = false; cam[k] += d*.085; } if (done) goal = null; dirty = true; }
+  if (!dirty) return; dirty = false;
+  const dpr = Math.min(devicePixelRatio || 1, 2); vw = cv.clientWidth; vh = cv.clientHeight;
+  if (cv.width !== Math.round(vw*dpr) || cv.height !== Math.round(vh*dpr)) { cv.width = Math.round(vw*dpr); cv.height = Math.round(vh*dpr); }
+  gl.viewport(0, 0, cv.width, cv.height);
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  eye = [cam.tx + Math.sin(cam.yaw)*cp*cam.dist, cam.ty + sp*cam.dist, cam.tz + Math.cos(cam.yaw)*cp*cam.dist];
+  VP = mul(persp(.75, vw/vh, Math.max(2, cam.dist*.02), cam.dist*6 + 6000), look(eye, [cam.tx, cam.ty, cam.tz]));
+  gl.clearColor(.886,.922,.937,1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+  const fog = [cam.dist*2.2, cam.dist*5.5];
+  gl.useProgram(PT); gl.uniformMatrix4fv(gl.getUniformLocation(PT,'vp'), false, VP); gl.uniform3fv(gl.getUniformLocation(PT,'cam'), eye); gl.uniform2fv(gl.getUniformLocation(PT,'fog'), fog);
+  gl.depthMask(false); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(gl.getUniformLocation(PT,'tx'), 0);
+  for (const o of GROUND) { gl.bindTexture(gl.TEXTURE_2D, o.t); const a3 = [attr(PT,'p',o.b,3), attr(PT,'uv',o.u,2)]; gl.drawArrays(gl.TRIANGLES, 0, 6); a3.forEach(l => gl.disableVertexAttribArray(l)); }
+  gl.depthMask(true);
+  gl.useProgram(PM); gl.uniformMatrix4fv(gl.getUniformLocation(PM,'vp'), false, VP); gl.uniform3fv(gl.getUniformLocation(PM,'cam'), eye); gl.uniform2fv(gl.getUniformLocation(PM,'fog'), fog);
+  for (const k of on()) { const m = meshes[k]; if (!m) continue; const a1 = [attr(PM,'p',m.p,3), attr(PM,'n',m.n,3), attr(PM,'c',m.c,3)]; gl.drawArrays(gl.TRIANGLES, 0, m.count); a1.forEach(l => gl.disableVertexAttribArray(l)); }
+  gl.useProgram(PL); gl.uniformMatrix4fv(gl.getUniformLocation(PL,'vp'), false, VP); gl.uniform3fv(gl.getUniformLocation(PL,'cam'), eye); gl.uniform2fv(gl.getUniformLocation(PL,'fog'), fog);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  let a2; for (const k of on()) { const m = lineset[k]; if (!m) continue; a2 = [attr(PL,'p',m.p,3), attr(PL,'c',m.c,4)]; gl.drawArrays(gl.LINES, 0, m.count); a2.forEach(l => gl.disableVertexAttribArray(l)); }
+  a2 = [attr(PL,'p',wedges.p,3), attr(PL,'c',wedges.c,4)]; gl.drawArrays(gl.TRIANGLES, 0, wedges.count); a2.forEach(l => gl.disableVertexAttribArray(l));
+  gl.depthMask(true); gl.disable(gl.BLEND);
+  VENUES.forEach((v, i) => { const s = project(v.x, {sanford:40, stegeman:cut ? 36 : 58}[v.id] || 26, v.z), el = vlab[i]; if (!s || (v.id === 'softball' && cam.dist > 2200 && sel !== 'softball')) { el.style.display = 'none'; return; }
+    el.style.display = ''; el.style.transform = 'translate(' + s[0] + 'px,' + s[1] + 'px) translate(-50%,' + (v.id === 'foley' || v.id === 'softball' ? '12px' : '-100%') + ')'; el.classList.toggle('on', sel === v.id); });
+  { const s = project((V.foley.x+V.turner.x)/2, 2, (V.foley.z+V.turner.z)/2); dl.style.display = s && cam.dist > 1000 ? '' : 'none'; if (s) dl.style.transform = 'translate(' + s[0] + 'px,' + s[1] + 'px) translate(-50%,-50%)'; }
+  slab.forEach(o => { const st = STREETS[o.i], show = st.m ? cam.dist < 7600 : cam.dist < 1700, P = st.xz, k = o.k;
+    const a = show && project(P[k][0], .5, P[k][1]), b = show && project(P[k+1][0], .5, P[k+1][1]); if (!a || !b) { o.el.style.display = 'none'; return; }
+    let ang = Math.atan2(b[1]-a[1], b[0]-a[0])*180/Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+    o.el.style.display = ''; o.el.style.transform = 'translate(' + (a[0]+b[0])/2 + 'px,' + (a[1]+b[1])/2 + 'px) translate(-50%,-50%) rotate(' + ang + 'deg)'; });
+  LANDMARKS.forEach((m, i) => { const el = lmk[i], s = cam.dist < 2600 && project(m.x, 2, m.z); if (!s) { el.style.display = 'none'; return; }
+    el.style.display = ''; el.style.transform = 'translate(' + s[0] + 'px,' + s[1] + 'px) translate(-50%,-50%)'; });
+  { const u = [Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)], a = project(cam.tx, 0, cam.tz), b = project(cam.tx + u[0]*100, 0, cam.tz + u[2]*100);
+    if (a && b) { const ppm = Math.hypot(b[0]-a[0], b[1]-a[1])/100, opts = [[25,'25 ft'],[50,'50 ft'],[100,'100 ft'],[200,'200 ft'],[500,'500 ft'],[1000,'1,000 ft'],[2640,'½ mile'],[5280,'1 mile'],[10560,'2 miles']], nice = opts.find(([f]) => f*.3048*ppm > 70) || opts[opts.length-1];
+      document.getElementById('scaleB').style.width = (nice[0]*.3048*ppm).toFixed(0) + 'px'; document.getElementById('scaleL').textContent = nice[1]; } }
+  CAMS.forEach((c, i) => { const s = sel === 'stegeman' && court === 'vb' && cam.dist < 260 && project(c.p[0], c.y, c.p[1]); const el = camEl[i]; if (!s) { el.style.display = 'none'; return; } el.style.display = ''; el.style.transform = 'translate(' + s[0] + 'px,' + s[1] + 'px) translate(-50%,-120%)'; });
+  FEAT.forEach((f, i) => { const s = (f.v === '*' ? cam.dist < 1300 : sel === f.v && cam.dist < 700) && project(f.p[0], f.y, f.p[1]); const el = featEl[i]; if (!s) { el.style.display = 'none'; return; } el.style.display = ''; el.style.transform = 'translate(' + s[0] + 'px,' + s[1] + 'px) translate(-50%,-110%)'; });
+  const showPins = cam.dist < 1600; if (ptrs.size || goal) tip.style.display = 'none';
+  PHOTOS.forEach((p, i) => { const el = pins[i], s = showPins && project(p.x, stemH(p), p.z); if (!s) { el.style.display = 'none'; return; }
+    el.style.display = ''; el.style.transform = 'translate(' + s[0] + 'px,' + s[1] + 'px)'; });
+  document.querySelector('#compass svg').style.transform = 'rotate(' + (cam.yaw*180/Math.PI) + 'deg)';
+}
+
+/* ---------- controls: drag to move, pinch or scroll to zoom, two fingers or right-drag to turn ---------- */
+const BX = [Math.min(...VENUES.map(v=>v.x)) - 450, Math.max(...VENUES.map(v=>v.x)) + 450], BZ = [V.sanford.z - 450, V.turner.z + 350];
+const ptrs = new Map(); const ZMIN = 60, ZMAX = 1500;
+const hint = document.getElementById('hint'); const hideHint = () => hint && hint.classList.add('gone');
+function pan(dx, dy) { const s = cam.dist*.0013, c = Math.cos(cam.yaw), n = Math.sin(cam.yaw); cam.tx += (-dx*c - dy*n)*s; cam.tz += (dx*n - dy*c)*s; clampT(); }
+function clampT() { cam.tx = Math.min(BX[1], Math.max(BX[0], cam.tx)); cam.tz = Math.min(BZ[1], Math.max(BZ[0], cam.tz)); }
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY, rot: e.button === 2 || e.shiftKey || e.ctrlKey}); goal = null; hideHint(); });
+const up = e => ptrs.delete(e.pointerId); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('pointermove', e => { const q = ptrs.get(e.pointerId); if (!q) return;
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], o = a === q ? b : a;
+    const d0 = Math.hypot(q.x-o.x, q.y-o.y), t0 = Math.atan2(q.y-o.y, q.x-o.x), mx0 = (q.x+o.x)/2, my0 = (q.y+o.y)/2;
+    q.x = e.clientX; q.y = e.clientY;
+    const d1 = Math.hypot(q.x-o.x, q.y-o.y), t1 = Math.atan2(q.y-o.y, q.x-o.x), mx1 = (q.x+o.x)/2, my1 = (q.y+o.y)/2;
+    if (d1 > 0) cam.dist = Math.min(ZMAX, Math.max(ZMIN, cam.dist*d0/d1)); let dt = t1 - t0; if (dt > Math.PI) dt -= 2*Math.PI; if (dt < -Math.PI) dt += 2*Math.PI;
+    cam.yaw += dt; pan(mx1-mx0, my1-my0); dirty = true; return; }
+  const dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY;
+  if (q.rot) { cam.yaw -= dx*.006; cam.pitch = Math.min(1.5, Math.max(.25, cam.pitch + dy*.004)); } else pan(dx, dy);
+  dirty = true; });
+cv.addEventListener('dblclick', () => { goal = {dist: Math.max(ZMIN, cam.dist/2)}; });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('wheel', e => { e.preventDefault(); goal = null; hideHint(); cam.dist = Math.min(ZMAX, Math.max(ZMIN, cam.dist*Math.exp(e.deltaY*.0012))); dirty = true; }, {passive:false});
+const nav = (id, f) => document.getElementById(id).onclick = () => { hideHint(); goal = {...f()}; };
+nav('zIn', () => ({dist: Math.max(ZMIN, cam.dist/1.7)}));
+nav('zOut', () => ({dist: Math.min(ZMAX, cam.dist*1.7)}));
+nav('rL', () => ({yaw: cam.yaw + Math.PI/4}));
+nav('rR', () => ({yaw: cam.yaw - Math.PI/4}));
+nav('tilt', () => ({pitch: cam.pitch > 1.2 ? .82 : 1.5}));
+document.getElementById('home').onclick = () => { hideHint(); select(null); };
+addEventListener('resize', () => dirty = true);
+document.getElementById('compass').onclick = () => { goal = {yaw: Math.round(cam.yaw/(Math.PI*2))*Math.PI*2}; };
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (lb.classList.contains('open')) closePhoto(); else select(null); } });
+
+/* ---------- venue list and panel ---------- */
+const vlist = document.getElementById('vlist');
+const items = [{id:null, name:'Overview', sub:'Main athletics area', n:PHOTOS.length}, ...VENUES.map(v => ({id:v.id, name:v.name, sub:v.kind, n:byVenue[v.id].length}))];
+vlist.innerHTML = items.map(it => '<button class="vbtn" data-v="' + (it.id || '') + '" aria-pressed="false"><span class="nm">' + esc(it.name) + '</span><span class="ct' + (it.n ? '' : ' zero') + '">' + it.n + '</span><span class="sub">' + esc(it.sub) + (it.id ? ' · ' + (it.n === 1 ? '1 photo' : it.n + ' photos') : '') + '</span></button>').join('');
+vlist.addEventListener('click', e => { const b = e.target.closest('.vbtn'); if (b) select(b.dataset.v || null); });
+const panel = document.getElementById('panel');
+document.getElementById('pclose').onclick = () => select(null);
+const cx = (V.sanford.x + V.stegeman.x + V.foley.x)/3, cz = (V.sanford.z + V.stegeman.z + V.foley.z)/3;
+const over = () => innerWidth > innerHeight ? {tx:cx - 190, ty:0, tz:cz + 10, dist:1200, yaw:.42, pitch:.86} : {tx:cx, ty:0, tz:cz + 30, dist:1050, yaw:.2, pitch:.95};
+function select(id, quiet) {
+  sel = id || null; dirty = true;
+  vlist.querySelectorAll('.vbtn').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v || null) === sel)));
+  pins.forEach((el, i) => el.classList.remove('sel'));
+  cut = sel === 'stegeman';
+  if (!sel) { goal = over(); panel.classList.remove('open'); return; }
+  const v = V[sel], ps = byVenue[sel];
+  goal = {tx:v.x, tz:v.z, ty:0, dist: {sanford:560, stegeman:105, foley:330, softball:250, turner:330}[sel] || 440, pitch: sel === 'stegeman' ? .95 : .82, yaw: cam.yaw};
+  if (matchMedia('(max-width:760px)').matches) { goal.tz += sel === 'stegeman' ? 40 : 120; if (sel === 'stegeman') goal.dist = 100; }
+  document.getElementById('pk').textContent = ps.length ? (ps.length + (ps.length === 1 ? ' photo' : ' photos')) : 'No photos yet';
+  document.getElementById('ph').textContent = v.name;
+  document.getElementById('pt').innerHTML = v.sports.map(s => '<span class="chip">' + esc(s) + '</span>').join('');
+  const grid = ps.length ? '<div class="grid">' + ps.map(p => '<button class="th ' + p.loc + '" data-i="' + PHOTOS.indexOf(p) + '" aria-label="Open ' + esc(p.n) + '"><img src="' + p.t + '" alt="' + esc(p.cap) + '" loading="lazy"></button>').join('') + '</div>'
+    : '<div class="empty">No hardware photos for this venue are in the UGA Drive folders yet. Once they are uploaded, they will pin here by their GPS.</div>';
+  const courtUI = v.court ? '<h4>Court set-up</h4><div class="seg" role="group" aria-label="Court set-up"><button data-c="vb" aria-pressed="' + (court === 'vb') + '">Volleyball</button><button data-c="bb" aria-pressed="' + (court === 'bb') + '">Basketball</button></div><p class="src" style="margin-top:8px">Court markings are regulation size. Orange markers on the volleyball set-up are the Hawk-Eye pylon cameras on the baselines near the court corners, plus the net-post cameras; switch to Volleyball and zoom in to see their labels. The seating bowl is a representation, not a seat map.</p>' : '';
+  const visit = '<h4>Getting there</h4><dl class="vis">' + v.visit.map(([a, b]) => '<dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd>').join('') + '</dl>';
+  document.getElementById('pb').innerHTML = '<p class="note" style="padding-top:0">' + esc(v.intro) + '</p>' + courtUI + visit + '<h4>Photos</h4>' + grid +
+    (ps.some(p=>p.loc==='folder') ? '<p class="src">Dashed pins have no GPS in the file and are placed by their Drive folder.</p>' : '');
+  if (!quiet) panel.classList.add('open'); else panel.classList.remove('open');
+}
+document.getElementById('pb').addEventListener('click', e => { const b = e.target.closest('.th'); if (b) openPhoto(+b.dataset.i);
+  const c = e.target.closest('[data-c]'); if (c) { court = c.dataset.c; document.querySelectorAll('.seg [data-c]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.c === court))); dirty = true; } });
+
+/* ---------- photo viewer ---------- */
+const lb = document.getElementById('lb');
+const card = d => { if (!d) return 'Not in file'; const [a, b] = d.split(' '); const [y, m, dd] = a.split(':'); return new Date(+y, m-1, +dd).toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'}) + ', ' + b.slice(0,5); };
+const compass = d => ['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45) % 8];
+function openPhoto(i) {
+  const p = PHOTOS[i]; if (sel !== p.venue) select(p.venue);
+  pins.forEach((el, k) => el.classList.toggle('sel', k === i));
+  goal = {...(goal || {}), tx:p.x, tz:p.z};
+  document.getElementById('lbi').src = p.src; document.getElementById('lbi').alt = p.cap;
+  document.getElementById('lbm').innerHTML = '<h5>' + esc(p.n) + '</h5><p class="cap">' + esc(p.cap) + '</p><dl>' +
+    '<dt>Venue</dt><dd>' + esc(V[p.venue].name) + '</dd>' +
+    '<dt>Placed by</dt><dd>' + (p.loc === 'gps' ? 'GPS in photo' : 'Drive folder (no GPS in file)') + '</dd>' +
+    (p.lat != null ? '<dt>Lat, lon</dt><dd>' + p.lat.toFixed(6) + ', ' + p.lon.toFixed(6) + '</dd>' : '') +
+    (p.dir != null ? '<dt>Facing</dt><dd>' + Math.round(p.dir) + '° ' + compass(p.dir) + '</dd>' : '') +
+    '<dt>Taken</dt><dd>' + esc(card(p.dt)) + '</dd>' + (p.model ? '<dt>Camera</dt><dd>' + esc(p.model) + '</dd>' : '') +
+    '<dt>Drive folder</dt><dd>Georgia / ' + esc(p.folder) + '</dd></dl>' +
+    '<div class="acts"><a class="btn pri" href="' + DRIVE(p.id) + '" target="_blank" rel="noopener">Open in Drive</a><button class="btn" id="lbn">Next photo</button></div>';
+  document.getElementById('lbn').onclick = () => { const vs = byVenue[p.venue]; openPhoto(PHOTOS.indexOf(vs[(vs.indexOf(p)+1) % vs.length])); };
+  lb.classList.add('open'); document.getElementById('lbx').focus();
+}
+function closePhoto() { lb.classList.remove('open'); }
+document.getElementById('lbx').onclick = closePhoto;
+lb.addEventListener('click', e => { if (e.target === lb) closePhoto(); });
+
+/* ---------- guided tour ---------- */
+const TOUR = [
+ {id:null, k:'Start here', h:'UGA athletics, from above', p:'The main athletics cluster sits on the north side. Sanford Stadium, Stegeman Coliseum and Foley Field are within a few minutes’ walk of each other. Soccer and softball are about ' + dMi + ' miles south, down S Milledge Ave.'},
+ ...VENUES.map(v => ({id:v.id, k:v.kind, h:v.name, p:v.visit.map(([a, b]) => a + ': ' + b).join(' · ')}))];
+let ti = -1; const tourEl = document.getElementById('tour');
+function tourGo(i) { ti = Math.max(0, Math.min(TOUR.length-1, i)); const t = TOUR[ti];
+  select(t.id, true); if (t.id === 'stegeman') { court = 'vb'; }
+  document.getElementById('tourK').textContent = 'Stop ' + (ti+1) + ' of ' + TOUR.length + ' · ' + t.k;
+  document.getElementById('tourH').textContent = t.h; document.getElementById('tourP').textContent = t.p;
+  document.getElementById('tourPrev').disabled = ti === 0; document.getElementById('tourNext').textContent = ti === TOUR.length-1 ? 'Finish' : 'Next';
+  tourEl.classList.add('open'); }
+document.getElementById('tourB').onclick = () => tourGo(0);
+document.getElementById('tourNext').onclick = () => ti === TOUR.length-1 ? tourEnd() : tourGo(ti+1);
+document.getElementById('tourPrev').onclick = () => tourGo(ti-1);
+document.getElementById('tourX').onclick = () => tourEnd();
+function tourEnd() { tourEl.classList.remove('open'); ti = -1; select(null); }
+Object.assign(cam, over());
+requestAnimationFrame(frame);
+// deep links from the SEC landing page: ?tour=1, ?venue=foley, ?sport=basketball, ?photo=IMG_0714
+{ const q = new URLSearchParams(location.search), sp = {soccer:'turner', volleyball:'stegeman', basketball:'stegeman', baseball:'foley', softball:'softball'};
+  const ph = q.get('photo'), pi = ph ? PHOTOS.findIndex(p => p.n === ph) : -1;
+  if (q.get('tour')) setTimeout(() => tourGo(0), 400);
+  else if (pi >= 0) setTimeout(() => { select(PHOTOS[pi].venue, true); setTimeout(() => openPhoto(pi), 900); }, 400);
+  else if (q.get('venue') || sp[q.get('sport')]) setTimeout(() => { select(q.get('venue') || sp[q.get('sport')]); if (q.get('sport') === 'basketball') { court = 'bb'; dirty = true; document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === 'bb')); } }, 400);
+  if (/\/schools\//.test(location.pathname)) { const a = document.createElement('a'); a.href = '../../'; a.className = 'chip back'; a.textContent = '← All SEC schools'; document.getElementById('bar').insertBefore(a, document.querySelector('#bar .sp')); } }
+window.__cam = cam; window.__view = o => { goal = null; Object.assign(cam, o); dirty = true; }; window.__select = select; window.__open = openPhoto; window.__dirty = () => dirty = true;
+}
+</script>
+</body>
+</html>
