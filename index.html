@@ -43,12 +43,10 @@ section[hidden]{display:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .sc{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--card);overflow:hidden;transition:border-color .15s,transform .15s}
 .sc:hover{border-color:var(--line-strong)}
-.sc.live{grid-column:1/-1;flex-direction:row;border-color:rgb(var(--accent-rgb) / .6);box-shadow:var(--sh-brand)}
-.sc.live .img{flex:0 0 58%;aspect-ratio:auto;min-height:280px}
-.sc.live .body{padding:22px 24px}
-.sc.live h3{font-size:22px}
-.sc.live .nmrow img{width:44px;height:44px}
-@media(max-width:760px){.sc.live{flex-direction:column}.sc.live .img{flex:none;aspect-ratio:16/9;min-height:0}}
+.sc.live{border-color:rgb(var(--accent-rgb) / .6);box-shadow:var(--sh-brand)}
+.sc.live .ph img{opacity:1;filter:none}
+.sc.live .ven{display:none}
+.sc .acts .btn{flex:1;padding:0 8px;min-height:38px;font-size:12.5px;white-space:nowrap}
 .sc .img{position:relative;aspect-ratio:16/9;background:#1f242c center/cover no-repeat;display:block}
 .sc .img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(13,17,23,.7))}
 .sc .ph{aspect-ratio:16/9;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#1f242c,var(--card-sunk) 70%);border-bottom:1px solid var(--divider)}
@@ -156,10 +154,10 @@ const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 
 // by school: live schools first, then the rest alphabetically
 const SG = document.getElementById('schools');
-for (const s of [...live, ...SCHOOLS.filter(s => !s.live)]) {
+for (const s of SCHOOLS) {
   const c = el('article', 'sc' + (s.live ? ' live' : ''));
-  c.innerHTML = (s.live ? '<a class="img" href="' + map(s) + '" style="background-image:url(' + s.img + ')" aria-label="Open the ' + esc(s.n) + ' map"></a>' : '<div class="ph"><img src="' + LOGO(s.id) + '" alt="' + esc(s.n) + ' logo" loading="lazy"></div>')
-    + '<div class="body"><div class="nmrow">' + (s.live ? '<img src="' + LOGO(s.id) + '" alt="' + esc(s.n) + ' logo" loading="lazy">' : '') + '<h3>' + esc(s.n) + '</h3></div><div class="loc">' + esc(s.u) + ' · ' + esc(s.c) + '</div>'
+  c.innerHTML = (s.live ? '<a class="ph" href="' + map(s) + '" aria-label="Open the ' + esc(s.n) + ' map"><img src="' + LOGO(s.id) + '" alt="' + esc(s.n) + ' logo" loading="lazy"></a>' : '<div class="ph"><img src="' + LOGO(s.id) + '" alt="' + esc(s.n) + ' logo" loading="lazy"></div>')
+    + '<div class="body"><div class="nmrow"><h3>' + esc(s.n) + '</h3></div><div class="loc">' + esc(s.u) + ' · ' + esc(s.c) + '</div>'
     + (s.live ? '<span class="tag ok">3D map ready</span><div class="ven">' + s.venues.map(v => '<span>' + esc(v.n) + '</span>').join('') + '</div>'
       + '<div class="acts"><a class="btn pri" href="' + map(s) + '">Free roam</a><a class="btn" href="' + map(s, 'tour=1') + '">Guided tour</a></div>'
       : '<span class="tag wait">Waiting on 3D render</span>')
