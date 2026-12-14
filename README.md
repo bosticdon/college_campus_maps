@@ -10,6 +10,7 @@ Hawk-Eye 3D campus maps of the SEC venues where we run replay (baseball, basketb
 | --- | --- |
 | `index.html` | Landing page: all 16 SEC schools, browse by school, sport or photo location |
 | `schools/alabama/` | University of Alabama 3D map (same layout as UGA)
+| `schools/arkansas/` | University of Arkansas 3D map (same layout as UGA) |
 | `schools/uga/` | University of Georgia 3D map (`index.html`), ground maps (`g/`), hardware photos (`p/`) and the card preview image |
 | `assets/logo.svg` | Hawk-Eye logo |
 | `data/` | Source map data: county and OpenStreetMap outlines used to build each campus |
