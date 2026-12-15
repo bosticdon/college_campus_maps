@@ -30,6 +30,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--o);outline-offset:3
 .ck label.done span{color:var(--fa);text-decoration:line-through}
 .ck .ckf{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font:500 11.5px/1.4 var(--f);color:var(--fa)}
 .ck .ckf button{border:1px solid var(--ln);background:transparent;color:var(--mu);border-radius:10px;padding:6px 10px;font:600 12px/1 var(--f);cursor:pointer}
+
+.tgc{margin:0 0 16px;padding:14px 16px;border:1px solid rgba(255,106,19,.45);border-radius:16px;background:rgba(255,106,19,.08);display:flex;gap:12px;align-items:center}
+.tgc div{flex:1;font:500 12.5px/1.4 var(--f);color:var(--mu)}
+.tgc b{display:block;font:700 14px/1.3 var(--f);color:var(--tx,#e6edf3);margin-bottom:2px}
+.tgc button{border:0;background:var(--o);color:#111;border-radius:12px;padding:10px 14px;font:700 13px/1 var(--f);cursor:pointer;white-space:nowrap}
+#tgm{position:fixed;inset:0;z-index:9999;background:rgba(5,7,10,.82);display:flex;flex-direction:column;padding:18px}
+#tgm[hidden]{display:none}
+#tgm .bar{display:flex;justify-content:flex-end;padding-bottom:8px}
+#tgm .bar button{border:1px solid rgba(240,246,252,.25);background:#161b22;color:#e6edf3;border-radius:10px;padding:8px 14px;font:600 13px/1 var(--f);cursor:pointer}
+#tgm iframe{flex:1;width:100%;border:1px solid rgba(240,246,252,.15);border-radius:14px;background:#0d1117}
 </style>
 </head>
 <body>
@@ -4133,7 +4143,7 @@ function select(id, quiet) {
     : '<div class="empty">No hardware photos for this venue are in the audit folders yet. Once they are uploaded, they will pin here by their GPS.</div>';
   const courtUI = v.court ? '<h4>Court set-up</h4><div class="seg" role="group" aria-label="Court set-up"><button data-c="vb" aria-pressed="' + (court === 'vb') + '">Volleyball</button><button data-c="bb" aria-pressed="' + (court === 'bb') + '">Basketball</button></div><p class="src" style="margin-top:8px">Court markings are regulation size. Orange markers on the volleyball set-up show where Hawk-Eye pylon cameras usually sit, on the baselines near the court corners, plus the net-post cameras; they are typical positions, not yet confirmed at Florida. The seating bowl is a representation, not a seat map.</p>' : '';
   const visit = '<h4>Getting there</h4><dl class="vis">' + v.visit.map(([a, b]) => '<dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd>').join('') + '</dl>';
-  document.getElementById('pb').innerHTML = '<p class="note" style="padding-top:0">' + esc(v.intro) + '</p>' + courtUI + visit + ckHTML(v) + '<h4>Photos</h4>' + grid +
+  document.getElementById('pb').innerHTML = tgHTML(v) + '<p class="note" style="padding-top:0">' + esc(v.intro) + '</p>' + courtUI + visit + ckHTML(v) + '<h4>Photos</h4>' + grid +
     (ps.some(p=>p.loc==='folder') ? '<p class="src">Dashed pins have no GPS in the file and are placed from the install layout and file names.</p>' : '');
   if (!quiet) panel.classList.add('open'); else panel.classList.remove('open');
 }
@@ -4196,6 +4206,19 @@ document.getElementById('pb').addEventListener('click', e => {
   const r = e.target.closest('[data-kr]'); if (r) { ckRole = r.dataset.kr; ckRender(); return; }
   if (e.target.closest('[data-kreset]')) { const L = CHECK[ckSport][ckRole]; for (const ph of ['pre', 'post']) L[ph].forEach((_, i) => ckSet(ckKey(ckSport, ckRole, ph, i), false)); ckRender(); } });
 document.getElementById('pb').addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.kk; if (k) { ckSet(k, e.target.checked); ckRender(); } });
+
+/* ---------- volleyball training game pop-up ---------- */
+const TG_URL = '../../training/volleyball-tg/';
+function tgHTML(v) { if (!v.sports || !v.sports.includes('Volleyball')) return '';
+  return '<div class="tgc"><div><b>Practice the volleyball setup</b>Onsite TG training game: cable the court, place the cameras, work with Birmingham and tear down.</div><button data-tg="' + esc(v.name) + '">Start</button></div>'; }
+function tgOpen(name) { let m = document.getElementById('tgm');
+  if (!m) { m = document.createElement('div'); m.id = 'tgm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Volleyball setup training game');
+    m.innerHTML = '<div class="bar"><button id="tgx">Close ✕</button></div><iframe title="Volleyball setup training game"></iframe>'; document.body.appendChild(m);
+    m.querySelector('#tgx').onclick = tgClose; }
+  m.querySelector('iframe').src = TG_URL + '?venue=' + encodeURIComponent(name); m.hidden = false; }
+function tgClose() { const m = document.getElementById('tgm'); if (m) { m.hidden = true; m.querySelector('iframe').src = 'about:blank'; } }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.getElementById('tgm'); if (m && !m.hidden) { e.stopPropagation(); tgClose(); } } }, true);
+document.getElementById('pb').addEventListener('click', e => { const b = e.target.closest('[data-tg]'); if (b) tgOpen(b.dataset.tg); });
 /* ---------- guided tour ---------- */
 const TOUR = [
  {id:null, k:'Start here', h:'Florida athletics, from above', p:'The Hawk-Eye venues sit in two groups. Exactech Arena, inside the O’Connell Center, is beside Ben Hill Griffin Stadium near the north edge of campus. A little over a mile south-west, off Hull Rd, the ballpark, the softball stadium and the soccer stadium sit side by side.'},

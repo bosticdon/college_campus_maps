@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volleyball TG setup · training sim</title>
+<style>
+:root{--bg:#0d1117;--pn:#161b22;--pn2:#1c232d;--ln:#2b3440;--tx:#e6edf3;--mu:#9aa7b4;--fa:#6b7785;--o:#ff6a13;--ok:#3fb950;--bad:#f85149;--blue:#3d8bff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+#app{display:grid;grid-template-columns:340px 1fr;grid-template-rows:56px 1fr;height:100vh}
+header{grid-column:1/3;display:flex;align-items:center;gap:16px;padding:0 18px;border-bottom:1px solid var(--ln);background:var(--pn)}
+header h1{font-size:16px;margin:0;font-weight:700}
+header h1 b{color:var(--o)}
+.pill{border:1px solid var(--ln);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--mu)}
+.pill strong{color:var(--tx)}
+.sp{flex:1}
+.btn{border:1px solid var(--ln);background:var(--pn2);color:var(--tx);border-radius:10px;padding:8px 12px}
+.btn:hover{border-color:var(--mu)}
+.btn.pri{background:var(--o);border-color:var(--o);color:#111;font-weight:700}
+.btn.pri:disabled{opacity:.45;cursor:default}
+.btn:disabled{opacity:.45;cursor:default}
+aside{border-right:1px solid var(--ln);background:var(--pn);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--ln)}
+.tabs button{flex:1;background:none;border:0;color:var(--mu);padding:11px 4px;border-bottom:2px solid transparent;font-weight:600;font-size:13px;position:relative}
+.tabs button[aria-pressed=true]{color:var(--tx);border-color:var(--o)}
+.tabs button .dot{position:absolute;top:7px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--o)}
+.pane{flex:1;overflow:auto;padding:14px}
+.ckl{list-style:none;margin:0;padding:0}
+.ckl li{padding:8px 10px;border-radius:10px;margin-bottom:4px;font-size:13px;color:var(--mu);display:flex;gap:8px}
+.ckl li.done{color:var(--fa);text-decoration:line-through}
+.ckl li.cur{background:rgba(255,106,19,.12);color:var(--tx);border:1px solid rgba(255,106,19,.4)}
+.ckl li .n{flex:none;width:20px;color:var(--fa)}
+.ckl h5{margin:12px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fa)}
+.hint{margin:10px 0 14px;padding:10px 12px;border-radius:10px;background:var(--pn2);border:1px solid var(--ln);font-size:13px}
+.hint b{color:var(--o)}
+.msgs{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.msg{padding:8px 10px;border-radius:10px;background:var(--pn2);font-size:13px}
+.msg.me{background:rgba(61,139,255,.16);align-self:flex-end;max-width:90%}
+.msg .who{font-weight:700;font-size:12px;color:var(--mu);margin-bottom:2px}
+.compose{display:flex;flex-direction:column;gap:6px}
+.compose button{text-align:left;font-size:12.5px}
+.compose label{font-size:12px;color:var(--mu)}
+.compose select{background:var(--pn2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:4px}
+h3{font-size:13px;margin:4px 0 8px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.card{border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--pn2)}
+.card p{margin:4px 0 10px;color:var(--mu);font-size:13px}
+.stack{display:flex;flex-direction:column;gap:6px}
+main{position:relative;display:flex;flex-direction:column;min-height:0}
+.mtabs{display:flex;gap:6px;padding:10px 14px 0}
+.mtabs button{background:var(--pn);border:1px solid var(--ln);border-bottom:0;color:var(--mu);border-radius:10px 10px 0 0;padding:8px 14px;font-weight:600}
+.mtabs button[aria-pressed=true]{color:var(--tx);background:var(--pn2)}
+.stage{flex:1;margin:0 14px 14px;border:1px solid var(--ln);border-radius:0 12px 12px 12px;background:var(--pn2);position:relative;overflow:hidden;min-height:0}
+.stage>section{position:absolute;inset:0;display:none}
+.stage>section.on{display:block}
+svg{display:block;width:100%;height:100%;user-select:none;touch-action:none}
+.tip{position:absolute;left:14px;bottom:12px;right:14px;font-size:12.5px;color:var(--mu);pointer-events:none}
+.toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#2a1712;border:1px solid var(--bad);color:#ffd8d2;padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80%;z-index:5}
+.toast.ok{background:#132a17;border-color:var(--ok);color:#d2ffd9}
+.toast.on{opacity:1}
+.tbl{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px;height:100%}
+.slot{border:2px dashed var(--ln);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:180px}
+.slot h4{margin:0;font-size:13px;color:var(--mu)}
+.slot.hot{border-color:var(--o)}
+.mon{border:1px solid var(--ln);background:#0b0e12;border-radius:10px;padding:16px;text-align:center;font-weight:700;cursor:pointer;position:relative}
+.mon.sel{outline:2px solid var(--o)}
+.mon small{display:block;font-weight:400;color:var(--mu)}
+.mon .tap{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--o);opacity:.9;transform:translate(-50%,-50%);animation:tap .6s ease-out forwards}
+@keyframes tap{to{opacity:0;width:44px;height:44px}}
+.tray{display:flex;gap:10px;flex-wrap:wrap}
+.pc{grid-column:1/3;border:1px solid var(--ln);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pc .st{color:var(--mu);font-size:13px;margin-right:auto}
+.c5{display:grid;grid-template-columns:220px 1fr;height:100%}
+.c5 .list{border-right:1px solid var(--ln);overflow:auto;padding:10px}
+.c5 .list button{display:flex;width:100%;justify-content:space-between;background:none;border:1px solid transparent;color:var(--tx);padding:8px 10px;border-radius:8px;text-align:left;font-size:13px}
+.c5 .list button[aria-pressed=true]{border-color:var(--o);background:rgba(255,106,19,.08)}
+.c5 .view{display:flex;flex-direction:column;padding:14px;gap:10px}
+.c5 .scr{flex:1;background:#000;border-radius:8px;position:relative;overflow:hidden;min-height:200px}
+.c5 .ctl{display:grid;grid-template-columns:70px 1fr;gap:8px 12px;align-items:center;font-size:13px}
+.c5 input[type=range]{width:100%;accent-color:var(--o)}
+.lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mu);padding:30px}
+.ov{position:fixed;inset:0;background:rgba(5,7,10,.78);display:flex;align-items:center;justify-content:center;z-index:20}
+.ov[hidden]{display:none}
+.dlg{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:26px;width:min(720px,92vw);max-height:88vh;overflow:auto}
+.dlg h2{margin:0 0 6px}
+.dlg p{color:var(--mu)}
+.opt{display:flex;gap:10px;margin:14px 0}
+.opt button{flex:1;text-align:left;padding:14px;border-radius:12px;border:1px solid var(--ln);background:var(--pn2);color:var(--tx)}
+.opt button[aria-pressed=true]{border-color:var(--o);background:rgba(255,106,19,.1)}
+.opt small{display:block;color:var(--mu);margin-top:4px}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0 18px;color:var(--mu)}
+table.db{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+table.db td{padding:6px 8px;border-bottom:1px solid var(--ln);vertical-align:top}
+.st-ok{color:var(--ok)} .st-warn{color:#e3b341} .st-bad{color:var(--bad)} .st-na{color:var(--fa)}
+.big{font-size:40px;font-weight:800;color:var(--o)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1><b>Hawk-Eye</b> · Volleyball setup sim <span style="color:var(--mu);font-weight:500">Onsite TG</span></h1>
+    <span class="pill" id="hVenue" hidden></span>
+    <span class="pill">Mode <strong id="hMode">–</strong></span>
+    <span class="pill">Time <strong id="hTime">0:00</strong></span>
+    <span class="pill">Mistakes <strong id="hMis">0</strong></span>
+    <span class="sp"></span>
+    <button class="btn pri" id="bGame" disabled>Start match</button>
+    <button class="btn" id="bEnd">End run</button>
+  </header>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button data-t="ck" aria-pressed="true">Checklist</button>
+      <button data-t="slack" aria-pressed="false">Slack</button>
+      <button data-t="roster" aria-pressed="false">Roster</button>
+      <button data-t="people" aria-pressed="false">People</button>
+    </div>
+    <div class="pane" id="pane"></div>
+  </aside>
+  <main>
+    <div class="mtabs">
+      <button data-m="court" aria-pressed="true">Court</button>
+      <button data-m="table" aria-pressed="false">Table</button>
+      <button data-m="c5" aria-pressed="false">C5 · Splashtop</button>
+    </div>
+    <div class="stage">
+      <div class="toast" id="toast"></div>
+      <section id="sCourt" class="on"><svg id="svg" viewBox="0 0 1000 640"></svg><div class="tip" id="ctip"></div></section>
+      <section id="sTable"></section>
+      <section id="sC5"></section>
+    </div>
+  </main>
+</div>
+
+<div class="ov" id="ovStart">
+  <div class="dlg">
+    <h2>Volleyball setup: Onsite TG</h2>
+    <p>You're the Onsite TG at a volleyball match. Set the court up from empty, work with Birmingham Support over Slack, get through the match and tear down, following the TG game-day checklist from HEINA SEC.</p>
+    <div class="opt" id="modeOpt">
+      <button data-mode="guided" aria-pressed="true"><b>Guided</b><small>Checklist and hints shown, camera spots marked on the floor.</small></button>
+      <button data-mode="test" aria-pressed="false"><b>Test</b><small>No checklist, no markers. You're scored at the end.</small></button>
+    </div>
+    <label class="chk"><input type="checkbox" id="fault"> Add a hidden fault to find and fix</label>
+    <button class="btn pri" id="bStart">Start</button>
+    <p style="font-size:12px;margin-top:16px">Training prototype. Camera positions, switch layout and messages are a simplified stand-in, not a site plan. On game day, use HEINA SEC.</p>
+  </div>
+</div>
+<div class="ov" id="ovGame" hidden><div class="dlg" style="text-align:center"><h2>Match in progress…</h2><p id="gameTxt">Replay Operator is on the system.</p></div></div>
+<div class="ov" id="ovEnd" hidden><div class="dlg" id="endDlg"></div></div>
+
+<script>
+(() => {
+/* ---------- checklist (Onsite TG · Volleyball, from HEINA SEC Daily Operations) ---------- */
+const STEPS = [
+ {id:'p1', ph:'pre', t:'Clock in through the Roster App upon arriving on-site.', h:'Open <b>Roster</b> and clock in.'},
+ {id:'p2', ph:'pre', t:'Notify Birmingham Support in the game-specific Slack thread that you have arrived on-site.', h:'<b>Slack</b>: tell Birmingham you have arrived.'},
+ {id:'p3', ph:'pre', t:'Confirm the broadcast camera plan with the production team and communicate all expected camera feeds, changes, or concerns to Birmingham Support via Slack.', h:'<b>People</b>: talk to production, then post the camera plan in <b>Slack</b>.'},
+ {id:'p4', ph:'pre', t:'Volleyball CAT-6 cabling ran to all 8 floor locations', h:'<b>Court</b>: click a free switch port, then click the floor where that camera goes. Run all 8 floor locations.'},
+ {id:'p5', ph:'pre', t:'Pylons and net cams in correct locations, plugged in and showing blue light on all cameras', h:'<b>Court</b>: drag the 6 pylons and 2 net cams from the case onto the cable drops. Every camera needs a blue light.'},
+ {id:'p6', ph:'pre', t:'Notify Slack thread all cameras are plugged in for Birmingham Support to launch software.', h:'<b>Slack</b>: tell Birmingham all cameras are plugged in.'},
+ {id:'p7', ph:'pre', t:'Table client has Operator Monitor and SEC Video Review screens on correct sides', h:'<b>Table</b>: click a screen, then the side it belongs on.'},
+ {id:'p8', ph:'pre', t:'Table client touchscreen confirmed on operator and courtside', h:'<b>Table</b>: tap-test both screens.'},
+ {id:'p9', ph:'pre', t:'All cameras lined up and focused using C5 on Splashtop', h:'<b>C5 · Splashtop</b>: frame and focus every camera, then lock each in.'},
+ {id:'p10', ph:'pre', t:'Referee check-in complete with no issues', h:'<b>People</b>: check the referee in.'},
+ {id:'p11', ph:'pre', t:'Confirm post game tear down plans with Event Manager and communicate plans in Slack thread', h:'<b>People</b>: ask the Event Manager, then post the tear-down plan in <b>Slack</b>. Then start the match.'},
+ {id:'q1', ph:'post', t:'Notify Birmingham Support in the game-specific Slack thread when the game has concluded. Include the total number of reviews and any technical issues or outstanding concerns.', h:'<b>Slack</b>: post the final with the number of reviews.'},
+ {id:'q2', ph:'post', t:'Confirm with Birmingham Support that all game reviews have been successfully exported and received from the Replay Operator.', h:'<b>Slack</b>: confirm the reviews were exported.'},
+ {id:'q3', ph:'post', t:'Disconnect Volleyball Table PC SMART Remote Client software from rack Viewer.', h:'<b>Table</b>: disconnect SMART Remote.'},
+ {id:'q4', ph:'post', t:'Pylons and net cameras unplugged regardless of tear down plans', h:'<b>Court</b>: click each camera to unplug it.'},
+ {id:'q5', ph:'post', t:'Pylons and net cameras stored away properly in Volleyball case', h:'<b>Court</b>: drag every camera back into the case.'},
+ {id:'q6', ph:'post', t:'Wrap up all cabling and neatly store away for next event (Only on full strike days)', h:'<b>Court</b>: wrap the cabling, but only if tonight is a full strike.'},
+ {id:'q7', ph:'post', t:'Lock table client (Windows key + L); monitors and components are safe for next game', h:'<b>Table</b>: lock the table client.'},
+ {id:'q8', ph:'post', t:'Complete all required end-of-game (EOG) procedures.', h:'<b>Roster</b>: complete EOG.'},
+ {id:'q9', ph:'post', t:'Clock out through the Roster App after all post-game responsibilities are complete.', h:'<b>Roster</b>: clock out.'}
+];
+const SN = Object.fromEntries(STEPS.map((s, i) => [s.id, i + 1]));
+const PRE = STEPS.filter(s => s.ph === 'pre').map(s => s.id);
+
+/* ---------- court geometry (metres → px) ---------- */
+const S = 36, OX = 176, OY = 138, P = (x, y) => [OX + x*S, OY + y*S], M = (px, py) => [(px - OX)/S, (py - OY)/S];
+const POS = [
+ {id:'LE', n:'Left end line', x:0, y:11.5, k:'pylon'}, {id:'LA', n:'Left attack line', x:6, y:11.5, k:'pylon'},
+ {id:'RA', n:'Right attack line', x:12, y:11.5, k:'pylon'}, {id:'RE', n:'Right end line', x:18, y:11.5, k:'pylon'},
+ {id:'NS', n:'Near sideline', x:-2.6, y:8.2, k:'pylon'}, {id:'FS', n:'Far sideline', x:20.6, y:0.8, k:'pylon'},
+ {id:'NN', n:'Net near', x:9, y:10, k:'net'}, {id:'NF', n:'Net far', x:9, y:-1, k:'net'}];
+const SW = [{id:1, x:2.2, y:13.2}, {id:2, x:12.6, y:13.2}];   // floor switches, 8 ports each
+const CASE = {x:840, y:14, w:146, h:96};
+const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/* ---------- state ---------- */
+let G;
+function reset(mode, fault) {
+  G = {mode, fault, t0:0, t1:0, running:false, phase:'pre', seq:0, done:{}, flags:{}, mistakes:[], slack:[], people:[],
+    cams: [...Array(6)].map((_, i) => ({id:'P' + (i+1), k:'pylon', x:null, y:null, plugged:true, stored:true}))
+      .concat([0, 1].map(i => ({id:'N' + (i+1), k:'net', x:null, y:null, plugged:true, stored:true}))),
+    cables: [], selPort:null, dead: fault ? {sw:1 + (Math.random()*2|0), p:Math.random()*8|0} : null,
+    sw:false, screens:{op:null, cs:null}, selMon:null, touch:{op:false, cs:false}, smart:'not connected', locked:false,
+    focus:{}, c5sel:null, strike: Math.random() < .5, reviews: 2 + (Math.random()*5|0), wrapped:false, askedProd:false, askedEM:false, refDone:false};
+  for (const p of POS) G.focus[p.id] = {pan: (Math.random() < .5 ? -1 : 1)*(12 + Math.random()*22), tf: 25 + Math.random()*50, f: Math.random() < .5 ? 5 : 95, done:false};
+}
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let toastT;
+function toast(msg, ok) { const t = $('toast'); t.textContent = msg; t.className = 'toast on' + (ok ? ' ok' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 2600); }
+function mistake(msg, step) { G.mistakes.push({msg, step}); toast(msg); hdr(); }
+function mark(id) { if (!G.done[id]) { G.done[id] = ++G.seq; if (G.mode === 'guided') toast('✓ ' + STEPS[SN[id]-1].t.split('.')[0], true); } render(); }
+function need(ids, what) { const miss = ids.filter(i => !G.done[i]); if (miss.length) mistake('Out of order: ' + what + ' before "' + STEPS[SN[miss[0]]-1].t.split('.')[0] + '".', miss[0]); return !miss.length; }
+
+/* ---------- derived ---------- */
+const portDead = (sw, p) => G.dead && G.dead.sw === sw && G.dead.p === p;
+function portXY(sw, p) { const s = SW.find(q => q.id === sw), [x, y] = P(s.x, s.y); return [x + 12 + p*13, y + 9]; }
+function camLit(c) { if (c.stored || !c.plugged || c.x == null) return false;
+  return G.cables.some(k => !portDead(k.sw, k.p) && Math.hypot(k.x - c.x, k.y - c.y) < .9); }
+function camRole(c) { if (c.x == null || c.stored) return null; const p = POS.find(p => p.k === c.k && D(p, c) < 1.0); return p || null; }
+function check() {
+  if (G.dead && G.cables.some(k => portDead(k.sw, k.p) && G.cams.some(c => !c.stored && c.x != null && Math.hypot(k.x - c.x, k.y - c.y) < .9))) G.hitDead = true;
+  if (!G.done.p4 && POS.every(p => G.cables.some(k => D(p, k) < 1.0))) mark('p4');
+  if (!G.done.p5 && POS.every(p => G.cams.some(c => camRole(c) === p && camLit(c)))) { if (!G.done.p1) need(['p1'], 'Plugging in cameras'); mark('p5'); }
+  if (G.phase === 'post') {
+    if (!G.done.q4 && G.cams.every(c => c.stored || !c.plugged)) mark('q4');
+    if (!G.done.q5 && G.cams.every(c => c.stored)) mark('q5');
+  }
+}
+
+/* ---------- court SVG ---------- */
+const svg = $('svg'); let drag = null;
+function rc(x, y, w, h, a) { return `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${a||''}/>`; }
+function drawCourt() {
+  const [cx, cy] = P(0, 0), [fx0, fy0] = P(-3.2, -3.4), [fx1, fy1] = P(21.9, 13.9);
+  let h = rc(fx0, fy0, fx1 - fx0, fy1 - fy0, 'fill="#c9a46d" rx="6"') + rc(cx, cy, 18*S, 9*S, 'fill="#e2a25a" stroke="#fff" stroke-width="2.5"');
+  const L = (x1, y1, x2, y2, w) => { const a = P(x1, y1), b = P(x2, y2); return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fff" stroke-width="${w||2.5}"/>`; };
+  h += L(6, 0, 6, 9) + L(12, 0, 12, 9) + L(9, -1, 9, 10, 4);
+  for (const y of [-1, 10]) { const [x, yy] = P(9, y); h += `<circle cx="${x}" cy="${yy}" r="7" fill="#333" stroke="#111"/>`; }
+  { const [x, y] = P(7, 12.25); h += rc(x, y, 4*S, .75*S, 'fill="#20262e" rx="5"') + `<text x="${x + 2*S}" y="${y + 18}" fill="#cbd5df" font-size="12" text-anchor="middle">Scorer's / replay table</text>`; }
+  for (const s of SW) { const [x, y] = P(s.x, s.y); h += rc(x, y, 118, 22, 'fill="#1b1f24" stroke="#58616b" rx="4"') + `<text x="${x}" y="${y - 6}" fill="#3a2a17" font-size="11" font-weight="700">FLOOR SWITCH ${s.id}</text>`;
+    for (let p = 0; p < 8; p++) { const [px, py] = portXY(s.id, p), used = G.cables.find(k => k.sw === s.id && k.p === p), sel = G.selPort && G.selPort.sw === s.id && G.selPort.p === p;
+      const link = used && G.cams.some(c => camLit(c) && Math.hypot(used.x - c.x, used.y - c.y) < .9);
+      h += `<rect class="port" data-sw="${s.id}" data-p="${p}" x="${px - 5}" y="${py - 5}" width="10" height="10" rx="2" fill="${sel ? '#ff6a13' : used ? '#2d6cdf' : '#0b0d10'}" stroke="#8a939c" style="cursor:pointer"/>` +
+           `<circle cx="${px}" cy="${py - 9}" r="2" fill="${link ? '#3fb950' : '#333'}"/>`; } }
+  // cables
+  for (const k of G.cables) { const [ax, ay] = portXY(k.sw, k.p), [bx, by] = P(k.x, k.y);
+    h += `<path d="M${ax} ${ay} C ${ax} ${ay + 30}, ${bx} ${by + 40}, ${bx} ${by}" fill="none" stroke="#2d6cdf" stroke-width="2" opacity=".85" pointer-events="none"/>` +
+         `<rect class="drop" data-c="${G.cables.indexOf(k)}" x="${bx - 6}" y="${by - 6}" width="12" height="12" fill="#2d6cdf" stroke="#fff" rx="2" style="cursor:pointer"/>`; }
+  if (G.wrapped) h += `<text x="${OX + 9*S}" y="${OY + 13.8*S}" fill="#3a2a17" font-size="12" text-anchor="middle">Cabling wrapped and stored</text>`;
+  // guided targets
+  if (G.mode === 'guided' && G.phase === 'pre') for (const p of POS) { const [x, y] = P(p.x, p.y), ok = G.cams.some(c => camRole(c) === p);
+    if (!ok) h += `<circle cx="${x}" cy="${y}" r="${S*1.0}" fill="rgba(255,106,19,.12)" stroke="#ff6a13" stroke-dasharray="4 4"/><text x="${x}" y="${y - S - 4}" fill="#5a2b0c" font-size="11" text-anchor="middle" font-weight="700">${p.n}</text>`; }
+  // case
+  h += rc(CASE.x, CASE.y, CASE.w, CASE.h, 'fill="#1b1f24" stroke="#ff6a13" rx="8"') + `<text x="${CASE.x + 8}" y="${CASE.y + 16}" fill="#ffb27f" font-size="11" font-weight="700">VOLLEYBALL CASE</text>`;
+  const inCase = G.cams.filter(c => c.stored);
+  inCase.forEach((c, i) => { const x = CASE.x + 18 + (i % 4)*34, y = CASE.y + 40 + (i/4|0)*34; c.cx = x; c.cy = y; h += camSvg(c, x, y, false); });
+  // placed cams
+  for (const c of G.cams) if (!c.stored && c.x != null) { const [x, y] = P(c.x, c.y); h += camSvg(c, x, y, camLit(c)); }
+  if (drag) h += camSvg(drag.c, drag.px, drag.py, false);
+  svg.innerHTML = h;
+  $('ctip').innerHTML = G.phase === 'pre' ? 'Click a switch port, then the floor, to run a CAT-6 drop. Click a drop to pull it back. Drag cameras from the case onto the drops.'
+    : 'Click a camera to unplug it, then drag it into the case.' + (G.done.q6 || G.wrapped ? '' : ' Use <b>Wrap cabling</b> (People tab) only on a full strike day.');
+}
+function camSvg(c, x, y, lit) {
+  const body = c.k === 'net' ? `<rect x="${x - 7}" y="${y - 11}" width="14" height="22" rx="3" fill="#111" stroke="#666"/>` : `<rect x="${x - 9}" y="${y - 9}" width="18" height="18" rx="4" fill="#111" stroke="#666"/>`;
+  const led = lit ? `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#3d8bff" stroke-width="3" opacity=".9"/><circle cx="${x}" cy="${y}" r="3.5" fill="#6fb0ff"/>` : `<circle cx="${x}" cy="${y}" r="3" fill="${c.plugged ? '#333' : '#555'}"/>`;
+  return `<g class="cam" data-id="${c.id}" style="cursor:grab">${body}${led}${!c.plugged && !c.stored ? `<text x="${x}" y="${y + 24}" font-size="10" text-anchor="middle" fill="#3a2a17">unplugged</text>` : ''}</g>`;
+}
+function svgPt(e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
+svg.addEventListener('pointerdown', e => {
+  if (!G.running) return;
+  const cam = e.target.closest('.cam'), port = e.target.closest('.port'), drop = e.target.closest('.drop');
+  if (cam) { const c = G.cams.find(c => c.id === cam.dataset.id);
+    if (G.phase === 'post' && !c.stored && c.plugged) { c.plugged = false; check(); render(); return; }
+    if (G.phase === 'pre' && !G.done.p1 && c.stored) { mistake('Clock in on the Roster App before you start setting up.', 'p1'); }
+    if (G.phase === 'post' && c.plugged && !c.stored) return;
+    const [px, py] = svgPt(e); drag = {c, px, py}; svg.setPointerCapture(e.pointerId); render(); return; }
+  if (port) { if (G.phase !== 'pre') return; const sw = +port.dataset.sw, p = +port.dataset.p;
+    if (G.cables.some(k => k.sw === sw && k.p === p)) { toast('That port already has a cable. Click its drop on the floor to pull it back.'); return; }
+    G.selPort = {sw, p}; render(); return; }
+  if (drop) { if (G.phase === 'pre') { G.cables.splice(+drop.dataset.c, 1); render(); } return; }
+  if (G.selPort && G.phase === 'pre') { const [mx, my] = M(...svgPt(e)); if (mx < -3.2 || mx > 21.9 || my < -3.4 || my > 12.1) { toast('Run drops onto the court area.'); return; }
+    if (!G.done.p1 && !G.cables.length) mistake('Clock in on the Roster App before you start setting up.', 'p1');
+    G.cables.push({sw:G.selPort.sw, p:G.selPort.p, x:mx, y:my}); G.selPort = null; check(); render(); }
+});
+svg.addEventListener('pointermove', e => { if (!drag) return; [drag.px, drag.py] = svgPt(e); drawCourt(); });
+svg.addEventListener('pointerup', e => { if (!drag) return; const c = drag.c, [px, py] = [drag.px, drag.py]; drag = null;
+  if (px > CASE.x - 10 && py < CASE.y + CASE.h + 10) { if (G.phase === 'post' && c.plugged) { toast('Unplug it first.'); } else { c.stored = true; c.x = c.y = null; } check(); render(); return; }
+  if (G.phase === 'post') { render(); return; }
+  let [mx, my] = M(px, py);
+  if (c.k === 'net') { const post = [{x:9, y:-1}, {x:9, y:10}].find(q => Math.hypot(q.x - mx, q.y - my) < 1.6); if (post) { mx = post.x; my = post.y; } else toast('Net cameras mount on a net post.'); }
+  else { const near = G.cables.find(k => Math.hypot(k.x - mx, k.y - my) < .9); if (near) { mx = near.x; my = near.y; } }
+  c.stored = false; c.x = mx; c.y = my; c.plugged = true; check(); render(); });
+
+/* ---------- side panel ---------- */
+let tab = 'ck', mtab = 'court';
+function pane() {
+  const el = $('pane'); let h = '';
+  if (tab === 'ck') {
+    if (G.mode === 'test') h = '<p style="color:var(--mu)">Test mode: the checklist is hidden. Work from memory; you get a debrief at the end.</p>';
+    else { const cur = STEPS.find(s => !G.done[s.id] && !(s.id === 'q6' && !G.strike));
+      if (cur) h += `<div class="hint">Next: ${cur.h}</div>`;
+      for (const ph of ['pre', 'post']) { h += `<h5 style="margin:12px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fa)">${ph === 'pre' ? 'Pre game' : 'Post game'}</h5><ul class="ckl">`;
+        for (const s of STEPS.filter(s => s.ph === ph)) h += `<li class="${G.done[s.id] ? 'done' : s === cur ? 'cur' : ''}"><span class="n">${SN[s.id]}.</span><span>${esc(s.t)}</span></li>`;
+        h += '</ul>'; } } }
+  if (tab === 'slack') {
+    h += '<h3>#vb-game-thread</h3><div class="msgs">' + (G.slack.length ? G.slack.map(m => `<div class="msg ${m.me ? 'me' : ''}"><div class="who">${esc(m.who)}</div>${esc(m.t)}</div>`).join('') : '<p style="color:var(--mu)">No messages yet.</p>') + '</div>';
+    h += '<div class="compose"><h3>Send</h3>';
+    const opts = G.phase === 'pre' ? [['arrived', 'Arrived on site.'], ['plan', 'Camera plan from production: …'], ['poe', 'Turning on the switch PoE ports now.'], ['plugged', 'All cameras plugged in and showing blue. Ready for software launch.'], ['tear', 'Tear-down plan for tonight: …'], ['streams', 'Starting the Sony Ci streams.']]
+      : [['final', 'Game final. Reviews: '], ['export', 'Can you confirm all reviews were exported and received from the Replay Operator?']];
+    for (const [k, t] of opts) h += k === 'final' ? `<label>Game final. Total reviews <select id="rv">${[...Array(9)].map((_, i) => `<option>${i}</option>`).join('')}</select></label><button class="btn" data-s="final">Post final + reviews, no technical issues</button>` : `<button class="btn" data-s="${k}">${esc(t)}</button>`;
+    h += '</div>'; }
+  if (tab === 'roster') {
+    h += `<div class="card"><h3>Roster App</h3><p>Status: <b>${G.done.q9 ? 'Clocked out' : G.done.p1 ? 'Clocked in' : 'Not clocked in'}</b></p><div class="stack">
+      <button class="btn" data-r="in" ${G.done.p1 ? 'disabled' : ''}>Clock in</button>
+      <button class="btn" data-r="eog" ${G.phase !== 'post' || G.done.q8 ? 'disabled' : ''}>Complete EOG procedures</button>
+      <button class="btn" data-r="out" ${!G.done.p1 || G.done.q9 ? 'disabled' : ''}>Clock out</button></div></div>`; }
+  if (tab === 'people') {
+    h += '<div class="card"><h3>Production truck</h3><p>Broadcast producer</p><button class="btn" data-p="prod">Ask about the camera plan</button></div>';
+    h += '<div class="card"><h3>Event Manager</h3><p>Venue event staff</p><button class="btn" data-p="em">Ask about post-game tear-down</button></div>';
+    h += `<div class="card"><h3>Referee</h3><p>${G.done.p10 ? 'Checked in.' : 'Arrives about an hour before first serve.'}</p><button class="btn" data-p="ref" ${G.done.p10 || G.phase !== 'pre' ? 'disabled' : ''}>Referee check-in</button></div>`;
+    if (G.phase === 'post') h += `<div class="card"><h3>Cabling</h3><p>CAT-6 runs to the 8 floor locations.</p><button class="btn" data-p="wrap" ${G.wrapped ? 'disabled' : ''}>Wrap and store all cabling</button></div>`;
+    h += '<h3>Notes</h3>' + (G.people.length ? G.people.map(m => `<div class="msg"><div class="who">${esc(m.who)}</div>${esc(m.t)}</div>`).join('<div style="height:6px"></div>') : '<p style="color:var(--mu)">Nothing yet.</p>'); }
+  el.innerHTML = h;
+  document.querySelectorAll('.tabs button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.t === tab); b.style.display = b.dataset.t === 'ck' && G.mode === 'test' ? 'none' : ''; });
+}
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; pane(); } });
+function sv(t, ms) { setTimeout(() => { G.slack.push({who:'Birmingham Support', t}); render(); }, ms || 900); }
+$('pane').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !G.running) return;
+  const s = b.dataset.s, r = b.dataset.r, p = b.dataset.p;
+  const say = t => G.slack.push({who:'You', t, me:true});
+  if (s === 'arrived') { if (G.done.p2) return; need(['p1'], 'Posting that you arrived'); say('Arrived on site.'); mark('p2'); sv('Thanks! PoE is on for the volleyball switch ports. Let us know when the cameras are plugged in.'); }
+  if (s === 'plan') { if (!G.askedProd) { mistake('You posted a camera plan without confirming it with production first.', 'p3'); say('Camera plan: not confirmed yet.'); render(); return; }
+    need(['p2'], 'Posting the camera plan'); say('Camera plan from production: ' + G.plan); mark('p3'); sv('Got it, thanks.'); }
+  if (s === 'poe') { mistake('Switching on PoE is a Birmingham SV step, not the TG\'s. It is already on.', 'p6'); say('Turning on the switch PoE ports now.'); sv('No need, PoE is already on from our side.'); render(); }
+  if (s === 'streams') { mistake('Starting the Sony Ci streams is a Birmingham SV step, not the TG\'s.', 'p6'); say('Starting the Sony Ci streams.'); sv('We handle the streams from here.'); render(); }
+  if (s === 'plugged') { if (G.done.p6) return; say('All cameras plugged in and showing blue. Ready for software launch.');
+    if (!G.done.p5) { const lit = G.cams.filter(c => camRole(c) && camLit(c)).length; mistake('Not every camera is in place with a blue light yet (' + lit + ' of 8).', 'p5'); sv(`I'm only seeing ${lit} of 8 cameras. Can you check them?`); render(); return; }
+    mark('p6'); sv('Launching software… All 8 cameras are showing. Table client is on SMART Remote. Please line up and focus on C5 via Splashtop.', 1400);
+    setTimeout(() => { G.sw = true; G.smart = 'connected'; render(); }, 1400); }
+  if (s === 'tear') { if (!G.askedEM) { mistake('Confirm tear-down with the Event Manager before posting a plan.', 'p11'); say('Tear-down plan: not confirmed yet.'); render(); return; }
+    say('Tear-down plan for tonight: ' + (G.strike ? 'full strike after the match.' : 'leave the court set; unplug and case the cameras only.')); mark('p11'); sv('Thanks, noted.'); }
+  if (s === 'final') { if (G.done.q1) return; const n = +$('rv').value; say(`Game final. ${n} reviews, no technical issues.`);
+    if (n !== G.reviews) { mistake(`Review count is wrong: the Replay Operator logged ${G.reviews}.`, 'q1'); sv(`We have ${G.reviews} reviews on our side. Can you double-check?`); render(); return; }
+    mark('q1'); sv('Thanks, matches ours.'); }
+  if (s === 'export') { if (G.done.q2) return; need(['q1'], 'Confirming exports'); say('Can you confirm all reviews were exported and received from the Replay Operator?'); mark('q2'); sv(`Confirmed: all ${G.reviews} reviews exported and received.`); }
+  if (r === 'in') { mark('p1'); }
+  if (r === 'eog') { const req = ['q1', 'q2', 'q3', 'q4', 'q5', 'q7'].concat(G.strike ? ['q6'] : []); need(req, 'Completing EOG'); mark('q8'); }
+  if (r === 'out') { if (G.phase === 'pre') { mistake('You clocked out before the match.', 'q9'); return; } need(['q8'], 'Clocking out'); mark('q9'); finish(); }
+  if (p === 'prod') { if (!G.done.p1) mistake('Clock in on the Roster App first.', 'p1'); G.askedProd = true; G.people.push({who:'Production', t:'Camera plan: ' + G.plan}); render(); }
+  if (p === 'em') { G.askedEM = true; G.people.push({who:'Event Manager', t: G.strike ? 'Full strike tonight. The floor needs to be clear after the match.' : 'Leave the court set, we have another match tomorrow.'}); render(); }
+  if (p === 'ref') { if (!G.done.p9) need(['p9'], 'Checking the referee in'); G.people.push({who:'Referee', t:'Review station looks good, I can see the angles. Thanks.'}); mark('p10'); }
+  if (p === 'wrap') { if (!G.strike) { mistake('Cabling only gets wrapped on full strike days. The Event Manager said to leave the court set.', 'q6'); } else { G.wrapped = true; G.cables = []; mark('q6'); } render(); }
+});
+
+/* ---------- table ---------- */
+function tableView() {
+  const el = $('sTable'); const nm = {om:'Operator Monitor', sv:'SEC Video Review'};
+  const tray = ['om', 'sv'].filter(k => G.screens.op !== k && G.screens.cs !== k);
+  const slot = (k, title) => `<div class="slot ${G.selMon ? 'hot' : ''}" data-slot="${k}"><h4>${title}</h4>${G.screens[k] ? `<div class="mon" data-tap="${k}">${nm[G.screens[k]]}<small>${G.touch[k] ? 'Touch confirmed' : 'Tap to test touch'}</small></div>` : '<p style="color:var(--fa);font-size:13px">Empty</p>'}</div>`;
+  el.innerHTML = `<div class="tbl">${slot('op', 'Operator side (where the replay operator sits)')}${slot('cs', 'Courtside (facing the court and officials)')}
+    <div class="pc"><span class="st">Screens to place:</span><div class="tray">${tray.map(k => `<div class="mon ${G.selMon === k ? 'sel' : ''}" data-mon="${k}">${nm[k]}</div>`).join('') || '<span style="color:var(--mu)">All placed. Click a placed screen to take it back.</span>'}</div></div>
+    <div class="pc"><span class="st">Table PC · SMART Remote Client: <b>${G.smart}</b>${G.locked ? ' · <b>Locked</b>' : ''}</span>
+      <button class="btn" data-pc="disc" ${G.phase !== 'post' || G.smart !== 'connected' ? 'disabled' : ''}>Disconnect SMART Remote</button>
+      <button class="btn" data-pc="lock" ${G.phase !== 'post' || G.locked ? 'disabled' : ''}>⊞ Win + L (lock)</button></div></div>`;
+}
+$('sTable').addEventListener('click', e => { if (!G.running) return;
+  const mon = e.target.closest('[data-mon]'), sl = e.target.closest('[data-slot]'), tap = e.target.closest('[data-tap]'), pc = e.target.closest('[data-pc]');
+  if (pc) { if (pc.dataset.pc === 'disc') { G.smart = 'disconnected'; mark('q3'); } else { need(['q3'], 'Locking the table client'); G.locked = true; mark('q7'); } return; }
+  if (mon) { G.selMon = mon.dataset.mon; render(); return; }
+  if (tap && !G.selMon) { const k = tap.dataset.tap;
+    if (G.phase === 'pre' && !G.done.p7) { G.screens[k] = null; G.touch[k] = false; render(); return; }
+    if (!G.done.p7) return; if (!G.sw && !G.touch.op && !G.touch.cs) { /* allowed before software */ }
+    G.touch[k] = true; const d = document.createElement('div'); d.className = 'tap'; d.style.left = '50%'; d.style.top = '50%'; tap.appendChild(d);
+    setTimeout(() => { if (G.touch.op && G.touch.cs && !G.done.p8) mark('p8'); else render(); }, 500); return; }
+  if (sl && G.selMon) { const k = sl.dataset.slot; if (!G.done.p1) mistake('Clock in on the Roster App first.', 'p1');
+    G.screens[k] = G.selMon; G.selMon = null;
+    if (G.screens.op && G.screens.cs) { if (G.screens.op === 'om' && G.screens.cs === 'sv') mark('p7'); else { mistake('The screens are on the wrong sides: the Operator Monitor faces the operator, SEC Video Review faces the court.', 'p7'); G.screens = {op:null, cs:null}; } }
+    render(); } });
+
+/* ---------- C5 / Splashtop ---------- */
+function c5View() {
+  const el = $('sC5');
+  if (!G.sw) { el.innerHTML = '<div class="lock">C5 is waiting on Birmingham Support.<br>Cameras appear here after you tell them in Slack that every camera is plugged in, and they launch the software.</div>'; return; }
+  const cams = POS.map(p => ({p, c: G.cams.find(c => camRole(c) === p && camLit(c))})).filter(o => o.c);
+  if (!G.c5sel || !cams.find(o => o.p.id === G.c5sel)) G.c5sel = cams[0] && cams[0].p.id;
+  const f = G.focus[G.c5sel], p = POS.find(p => p.id === G.c5sel);
+  const blur = f ? Math.abs(f.f - f.tf)/7 : 0, off = f ? f.pan*4 : 0, ok = f && Math.abs(f.pan) < 3 && Math.abs(f.f - f.tf) < 5;
+  el.innerHTML = `<div class="c5"><div class="list"><h3>C5 · VB cameras</h3>${cams.map(o => `<button data-c5="${o.p.id}" aria-pressed="${o.p.id === G.c5sel}"><span>${o.p.n}</span><span>${G.focus[o.p.id].done ? '✓' : ''}</span></button>`).join('')}</div>
+    <div class="view">${f ? `<div class="scr"><svg viewBox="0 0 400 225" preserveAspectRatio="none"><defs><filter id="bl"><feGaussianBlur stdDeviation="${blur.toFixed(2)}"/></filter></defs>
+      <g filter="url(#bl)" transform="translate(${off} 0)"><rect x="-200" y="0" width="800" height="225" fill="#3a3f45"/><polygon points="40,200 360,200 290,70 110,70" fill="#e2a25a" stroke="#fff" stroke-width="2"/>
+      <line x1="200" y1="200" x2="200" y2="70" stroke="#fff" stroke-width="3"/><line x1="200" y1="70" x2="200" y2="30" stroke="#222" stroke-width="4"/><rect x="150" y="30" width="100" height="14" fill="none" stroke="#ddd"/></g>
+      <rect x="150" y="20" width="100" height="190" fill="none" stroke="${ok ? '#3fb950' : '#ff6a13'}" stroke-dasharray="6 4" stroke-width="2"/></svg></div>
+      <div class="ctl"><span>Framing</span><input type="range" id="pan" min="-40" max="40" step="0.5" value="${f.pan}"><span>Focus</span><input type="range" id="foc" min="0" max="100" step="0.5" value="${f.f}"></div>
+      <div style="display:flex;gap:10px;align-items:center"><span style="color:var(--mu);font-size:13px;margin-right:auto">${esc(p.n)}: line the net up in the box, then focus until the lines are sharp.</span>
+      <button class="btn pri" id="lockin" ${f.done ? 'disabled' : ''}>${f.done ? 'Locked in' : 'Lock in'}</button></div>` : '<div class="lock">No cameras showing.</div>'}</div></div>`;
+}
+$('sC5').addEventListener('input', e => { const f = G.focus[G.c5sel]; if (e.target.id === 'pan') f.pan = +e.target.value; if (e.target.id === 'foc') f.f = +e.target.value; f.done = false;
+  const blur = Math.abs(f.f - f.tf)/7, off = f.pan*4, ok = Math.abs(f.pan) < 3 && Math.abs(f.f - f.tf) < 5, s = $('sC5').querySelector('.scr svg');
+  s.querySelector('feGaussianBlur').setAttribute('stdDeviation', blur.toFixed(2)); s.querySelector('g').setAttribute('transform', `translate(${off} 0)`); s.querySelectorAll('rect')[s.querySelectorAll('rect').length - 1].setAttribute('stroke', ok ? '#3fb950' : '#ff6a13'); });
+$('sC5').addEventListener('click', e => { const b = e.target.closest('[data-c5]'); if (b) { G.c5sel = b.dataset.c5; c5View(); return; }
+  if (e.target.id === 'lockin') { const f = G.focus[G.c5sel];
+    if (Math.abs(f.pan) >= 3) { mistake('That camera is not framed yet: centre the net in the box.', 'p9'); return; }
+    if (Math.abs(f.f - f.tf) >= 5) { mistake('That camera is still out of focus.', 'p9'); return; }
+    f.done = true; if (POS.every(p => G.focus[p.id].done)) mark('p9'); else render(); } });
+
+/* ---------- flow ---------- */
+function hdr() { $('hMis').textContent = G.mistakes.length; $('hMode').textContent = G.mode === 'guided' ? 'Guided' : 'Test'; $('bGame').disabled = G.phase !== 'pre' || !G.running; }
+function render() { drawCourt(); pane(); tableView(); if (mtab === 'c5') c5View(); hdr(); }
+document.querySelector('.mtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mtab = b.dataset.m;
+  document.querySelectorAll('.mtabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  for (const [k, id] of [['court', 'sCourt'], ['table', 'sTable'], ['c5', 'sC5']]) $(id).classList.toggle('on', k === mtab); render(); });
+$('bGame').addEventListener('click', () => {
+  const miss = PRE.filter(i => !G.done[i]);
+  if (miss.length && !confirm('These pre-game steps are not done:\n\n' + miss.map(i => SN[i] + '. ' + STEPS[SN[i]-1].t.split('.')[0]).join('\n') + '\n\nStart the match anyway?')) return;
+  miss.forEach(i => G.mistakes.push({msg:'Skipped before first serve: ' + STEPS[SN[i]-1].t.split('.')[0] + '.', step:i}));
+  $('ovGame').hidden = false; $('gameTxt').textContent = 'Replay Operator is on the system…';
+  setTimeout(() => { $('gameTxt').textContent = `Final: home wins 3–1. The Replay Operator logged ${G.reviews} reviews.`; }, 1300);
+  setTimeout(() => { $('ovGame').hidden = true; G.phase = 'post'; G.selPort = null; toast('Match over. Post-game steps now.', true); render(); }, 3200); });
+$('bEnd').addEventListener('click', () => { if (G.running && confirm('End this run and see your debrief?')) finish(); });
+function finish() {
+  G.running = false; G.t1 = Date.now();
+  const sec = Math.round((G.t1 - G.t0)/1000), rows = STEPS.map(s => {
+    if (s.id === 'q6' && !G.strike) return [s, G.wrapped ? 'bad' : 'na', G.wrapped ? 'Wrapped on a non-strike day' : 'Not needed (no full strike)'];
+    if (!G.done[s.id]) return [s, 'bad', 'Not done'];
+    const late = G.mistakes.some(m => m.step === s.id); return [s, late ? 'warn' : 'ok', late ? 'Done, with a mistake' : 'Done']; });
+  const missing = rows.filter(r => r[1] === 'bad').length, score = Math.max(0, 100 - 5*G.mistakes.length - 5*missing);
+  $('endDlg').innerHTML = `<h2>Debrief</h2><p>${G.mode === 'guided' ? 'Guided' : 'Test'} mode${G.fault ? ' with a hidden fault' : ''} · ${Math.floor(sec/60)}:${String(sec % 60).padStart(2, '0')}</p>
+    <div class="big">${score}</div><p>Score out of 100: −5 per mistake, −5 per step not done.</p>
+    ${G.fault ? `<p>Hidden fault: <b>port ${G.dead.p + 1} on floor switch ${G.dead.sw}</b> was dead. ${G.hitDead ? (G.done.p5 ? 'A camera was on it, its light stayed off, and you moved the cable to a good port. Good troubleshooting.' : 'A camera was on it and never came up.') : 'You never cabled a camera to it, so the fault didn\'t come up this run.'}</p>` : ''}
+    <table class="db">${rows.map(([s, st, why]) => `<tr><td>${SN[s.id]}.</td><td>${esc(s.t)}</td><td class="st-${st}" style="white-space:nowrap">${why}</td></tr>`).join('')}</table>
+    ${G.mistakes.length ? '<h3>Mistakes</h3><ul>' + G.mistakes.map(m => `<li>${esc(m.msg)} <span style="color:var(--fa)">(step ${SN[m.step]})</span></li>`).join('') + '</ul>' : '<p class="st-ok">No mistakes.</p>'}
+    <button class="btn pri" id="again">Run it again</button>`;
+  $('ovEnd').hidden = false; $('again').onclick = () => { $('ovEnd').hidden = true; $('ovStart').hidden = false; };
+}
+let mode = 'guided';
+$('modeOpt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.mode; document.querySelectorAll('#modeOpt button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('bStart').addEventListener('click', () => { reset(mode, $('fault').checked);
+  G.plan = ['Six broadcast cameras, no changes from last match.', 'Seven broadcast cameras; a new handheld on the far side. Expect an extra feed.', 'Five broadcast cameras; the high end-zone camera is down tonight.'][Math.random()*3|0];
+  G.running = true; G.t0 = Date.now(); tab = mode === 'guided' ? 'ck' : 'roster'; $('ovStart').hidden = true; render(); });
+setInterval(() => { if (G && G.running) { const s = Math.round((Date.now() - G.t0)/1000); $('hTime').textContent = Math.floor(s/60) + ':' + String(s % 60).padStart(2, '0'); } }, 500);
+reset('guided', false); render();
+{ const q = new URLSearchParams(location.search).get('venue'); if (q) { const v = $('hVenue'); v.hidden = false; v.innerHTML = '<strong>' + esc(q) + '</strong>'; } }
+window.__G = () => G; window.__xy = (x, y) => { const pt = svg.createSVGPoint(); pt.x = x; pt.y = y; const q = pt.matrixTransform(svg.getScreenCTM()); return [q.x, q.y]; };
+})();
+</script>
+</body>
+</html>
