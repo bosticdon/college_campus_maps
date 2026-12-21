@@ -137,7 +137,8 @@ const SCHOOLS = [
    venues:[{id:'pmac', n:'Pete Maravich Assembly Center', s:['Volleyball','Basketball']}, {id:'box', n:'Alex Box Stadium', s:['Baseball']}, {id:'tp', n:'Tiger Park', s:['Softball']}, {id:'soccer', n:'LSU Soccer Stadium', s:['Soccer']}]},
   {id:'olemiss', n:'Ole Miss', u:'University of Mississippi', c:'Oxford, MS', live:true, img:'schools/olemiss/preview.jpg',
    venues:[{id:'gillom', n:'Gillom Athletics Performance Center', s:['Volleyball']}, {id:'pav', n:'SJB Pavilion', s:['Basketball']}, {id:'box', n:'Swayze Field', s:['Baseball']}, {id:'sb', n:'Ole Miss Softball Stadium', s:['Softball']}, {id:'soccer', n:'Ole Miss Soccer Stadium', s:['Soccer']}]},
-  {id:'msstate', n:'Mississippi State', u:'Mississippi State University', c:'Starkville, MS'},
+  {id:'msstate', n:'Mississippi State', u:'Mississippi State University', c:'Starkville, MS', live:true, img:'schools/msstate/preview.jpg',
+   venues:[{id:'ng', n:'Newell-Grissom Building', s:['Volleyball']}, {id:'hump', n:'Humphrey Coliseum', s:['Basketball']}, {id:'box', n:'Dudy Noble Field', s:['Baseball']}, {id:'sb', n:'Nusz Park', s:['Softball']}, {id:'soccer', n:'MSU Soccer Field', s:['Soccer']}]},
   {id:'missouri', n:'Missouri', u:'University of Missouri', c:'Columbia, MO'},
   {id:'oklahoma', n:'Oklahoma', u:'University of Oklahoma', c:'Norman, OK'},
   {id:'southcarolina', n:'South Carolina', u:'University of South Carolina', c:'Columbia, SC'},
@@ -148,7 +149,7 @@ const SCHOOLS = [
 ];
 // photo locations per live school (school id → photos)
 const LOGO = id => 'https://a.espncdn.com/i/teamlogos/ncaa/500/' + ({alabama:333,arkansas:8,auburn:2,florida:57,uga:61,kentucky:96,lsu:99,olemiss:145,msstate:344,missouri:142,oklahoma:201,southcarolina:2579,tennessee:2633,texas:251,texasam:245,vanderbilt:238})[id] + '.png';
-const PHOTOS = {uga: {{PHOTOS}}, alabama: {{PHOTOS_AL}}, arkansas: {{PHOTOS_AR}}, auburn: {{PHOTOS_AU}}, florida: {{PHOTOS_FL}}, kentucky: {{PHOTOS_KY}}, lsu: {{PHOTOS_LS}}, olemiss: {{PHOTOS_OM}}};
+const PHOTOS = {uga: {{PHOTOS}}, alabama: {{PHOTOS_AL}}, arkansas: {{PHOTOS_AR}}, auburn: {{PHOTOS_AU}}, florida: {{PHOTOS_FL}}, kentucky: {{PHOTOS_KY}}, lsu: {{PHOTOS_LS}}, olemiss: {{PHOTOS_OM}}, msstate: {{PHOTOS_MS}}};
 const LOC = {'On-Site Pictures / Replay Room':['Sanford Stadium','Replay room'], 'On-Site Pictures / Rack Room':['Sanford Stadium','Rack room'], 'On-Site Pictures / Volleyball':['Stegeman Coliseum','Volleyball court'], 'On-Site Pictures / Soccer':['Turner Soccer Complex','Pitch and review area'], 'Install Photos':['Turner Soccer Complex','2024 install']};
 
 const el = (t, cls, html) => { const e = document.createElement(t); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
