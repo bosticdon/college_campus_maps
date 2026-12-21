@@ -1,0 +1,46 @@
+# SEC campus maps: how to build one school
+
+Repo: `bosticdon/college_campus_maps` (PRIVATE until the Google sign-in client ID arrives from IT; do not make it public).
+Owner: Don Bostic. One school per run. Ole Miss (`tools/example_olemiss/`) is the newest worked example: copy it and adapt.
+
+## Status
+
+| School | Folder | Status |
+|---|---|---|
+| UGA, Alabama, Arkansas, Auburn, Florida, Kentucky, LSU | schools/... | done |
+| Ole Miss | schools/olemiss | done 2026-12-21 |
+| Mississippi State | schools/msstate | todo |
+| Missouri | schools/missouri | todo |
+| Oklahoma | schools/oklahoma | todo |
+| South Carolina | schools/southcarolina | todo |
+| Tennessee | schools/tennessee | todo |
+| Texas | schools/texas | todo |
+| Texas A&M | schools/texasam | todo |
+| Vanderbilt | schools/vanderbilt | todo |
+
+Build them in this order. Update this table (and add a dated line to the log at the bottom) in the same commit as each school.
+
+## Rules
+
+- Never change the repo's visibility, never push anywhere public, never publish a page to anyone. Pushing to this private repo is fine.
+- Leave out photos that show credentials (Wi-Fi passwords, logins), photos whose main subject is a person, and irrelevant photos.
+- Every page carries `assets/gate.js` (Google sign-in limited to hawkeyeinnovations.com). Run `python3 /home/claude/scripts/add_gate.py /home/claude/college_campus_maps` before every commit.
+- Commit as `git -c user.name="Don Bostic" -c user.email=bosticdon@users.noreply.github.com commit`, with a `Co-Authored-By: Claude <noreply@anthropic.com>` trailer. Push with `git -c push.negotiate=true push -q origin main`.
+- After each school, create a private preview artifact of the map (see step 9) and add its link to the log below.
+
+## Steps
+
+0. **Setup.** Clone the repo to `/home/claude/college_campus_maps`, run `sh tools/setup.sh`. Copy `tools/example_olemiss` to `/home/claude/<sch>/` and rename the make/build/install scripts. Replace every `/home/claude/olm/` and `site_olm` path inside them.
+1. **Photos (Google Drive connector).** The school's Drive folder is named after the school (for example "Ole Miss (Mississippi)") with subfolders such as Install Photos, Site Survey Info Collection and Summer '25 Site Visit Photos. List all files into `list.json`, pick about 30 to 50 useful hardware photos (cameras, switches, junction boxes, racks, replay room, ways in) into `pick.json`. Download each with `download_file_content` and `_save_result_to_file`; blobs land in `/tmp/claude-tool-results/<session>/mcp-Google_Drive-blob-*`. Match blobs to files by size (watch for same-size duplicates), copy to `raw/<id>.jpg` (HEIC: `scripts/heic2jpg.py`). Read GPS with `python3 -I /home/claude/scripts/gps.py <file>` into `gps.json`.
+2. **Venues.** Find the basketball, volleyball, baseball, softball and soccer venues, plus the football stadium (landmark only), with web search and Nominatim (run fetch in the browser pane). The replay room and capture rack are placed by the median GPS of the rack/replay photos. Check whether any venue is new: Google Earth imagery can be years old (Ole Miss softball moved in 2025, so Esri World Imagery was used for it).
+3. **Map data (OSM).** Overpass is often down: use `https://api.openstreetmap.org/api/0.6/map.json?bbox=w,s,e,n` in 4x4 tiles, run with javascript in the browser pane on the bosticdon.github.io or github.com origin. Line format `K|meta|name|lon,lat lon,lat ...` with K = B (building;levels;height;min_height), H (highway type), L (leisure;sport;surface), P (parking), W (water). Bbox about 2.5 x 1.7 km around the venues. Commit it as `data/<sch>-osm.txt` through the GitHub upload page: gzip+base64 the text into the hash of `https://github.com/bosticdon/college_campus_maps/upload/main/data#...`, decode it in that page, attach it to `input[type=file]` with a DataTransfer, set the commit message, click "Commit changes". Then `git fetch origin main && git merge --ff-only FETCH_HEAD` (there is no origin/main ref; use FETCH_HEAD).
+4. **Aerial mosaic (Google Earth in the browser pane).** `resize_window` 800x600, then tiles at `https://earth.google.com/web/@lat,lon,10a,1800d,35y,0h,0t,0r`. First load: close the promo at (603,68). The "Unable to reach Google Earth servers" toast: take a 0.1-scale screenshot, click (578,492), wait 1 s, take a full-size screenshot (that file is the tile). Measure the real m/px from neighbouring-tile overlap with SIFT (it was 1.75 at Ole Miss latitude, 1.89 at LSU). Edit `ge/mosaic.py` (LAT0/LON0, tile centres, BB, N), run it, check `ov.jpg`, then `export.py`. Close-ups of each venue at 500d (about 0.38 to 0.52 m/px), aligned with `ge/align.py` into `IMG(lat, lon, scale, ox, oz)`. Reset the pane with preset "desktop" when done.
+5. **Map scripts.** `data.py` (LAT0/LON0, bbox, landmarks, TAG letters for the arenas' OSM footprints), `helpers.js` (ARENAS list, school seat colours), `venues.js` (one block per venue: arena(), tracedField(), diamond(), standAuto(), soccer pitch, rack pin), `make_<sch>.py` (VENUES list with intros and visit facts, label/zoom tables, start-here text, overview camera), `photos.py` (captions), `build_<sch>.py`.
+6. **Test.** Serve `/home/claude/site_<sch>` with `python3 -m http.server`, run `scripts/test_map.py` (Playwright, swiftshader flags; `__select(id)` then wait 13 s). Look at the overview and every venue screenshot; fix anything floating, misplaced or clipped. No page errors.
+7. **Install.** `install_<sch>.py` copies to `schools/<sch>/` and adds the volleyball training-game card (copied from schools/kentucky) to the volleyball venue. Then `add_gate.py`. Test with `scripts/test_installed.py` (it sets the sign-in bypass in localStorage).
+8. **Landing page.** Add the school's SCHOOLS entry in `scripts/landing.src.html` (live:true, img, venues), write `scripts/photos_<xx>.json`, add the `{{PHOTOS_XX}}` placeholder and its replace in `build_landing.py`, crop `preview.jpg` (1440x900 overview screenshot cropped to 240,37,1440,900). Run `build_landing.py`, then `add_gate.py`. Add a README line. Copy the changed `scripts/` files back into `tools/scripts/`.
+9. **Commit, push, preview.** Commit and push. Then make a private preview: copy the school's index.html with the gate.js line removed and TG_URL set to `training/volleyball-tg/index.html`, plus `g/`, `p/` and `training/volleyball-tg/index.html`, and publish them with the claude-artifacts publish_files tool (new artifact, private). Add the link to the log.
+
+## Log
+
+- 2026-12-21: Ole Miss built and pushed (commit 37ae7d1). Preview: https://claude.ai/artifact/BsRRVTUgMZY2anpA1g6CGJ . Repo made private the same day; the gate client ID is still the placeholder in assets/gate.js.
