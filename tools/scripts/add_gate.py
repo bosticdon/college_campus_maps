@@ -4,7 +4,7 @@ root = sys.argv[1]
 for d, _, fs in os.walk(root):
     if '.git' in d or os.path.relpath(d, root).split(os.sep)[0] == 'tools': continue
     for f in fs:
-        if not f.endswith('.html'): continue
+        if not f.endswith('.html') or f == 'privacy.html': continue
         p = os.path.join(d, f); s = open(p, encoding='utf-8').read()
         if 'assets/gate.js' in s: continue
         rel = os.path.relpath(os.path.join(root, 'assets/gate.js'), d).replace(os.sep, '/')
