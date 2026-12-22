@@ -2,7 +2,7 @@
    Temporary until company SSO is in place. It checks the sign-in in the browser only:
    it keeps casual visitors out, but it does not hide the files, which stay public on GitHub Pages. */
 (() => {
-  const CLIENT_ID = 'PASTE_CLIENT_ID.apps.googleusercontent.com';
+  const CLIENT_ID = '677146476985-v53lvepl088dv6k5slbnue0e26qj8lo7.apps.googleusercontent.com';
   const DOMAIN = 'hawkeyeinnovations.com';
   const KEY = 'he_gate', HOURS = 12;
   const root = document.documentElement;
