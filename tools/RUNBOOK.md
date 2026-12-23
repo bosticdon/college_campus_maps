@@ -1,7 +1,7 @@
 # SEC campus maps: how to build one school
 
 Repo: `bosticdon/college_campus_maps` (PUBLIC again since 2026-12-22, behind the Google sign-in; every push goes live on GitHub Pages).
-Owner: Don Bostic. One school per run. South Carolina (`tools/example_southcarolina/`, Esri imagery) is the newest worked example; Missouri (`tools/example_missouri/`) (Mississippi State in `tools/example_msstate/`) (Ole Miss in `tools/example_olemiss/`): copy it and adapt.
+Owner: Don Bostic. One school per run. Tennessee (`tools/example_tennessee/`, Esri imagery, one arena for volleyball and basketball) is the newest worked example; South Carolina (`tools/example_southcarolina/`); Missouri (`tools/example_missouri/`) (Mississippi State in `tools/example_msstate/`) (Ole Miss in `tools/example_olemiss/`): copy it and adapt.
 
 ## Status
 
@@ -13,7 +13,7 @@ Owner: Don Bostic. One school per run. South Carolina (`tools/example_southcarol
 | Missouri | schools/missouri | done 2026-12-22 |
 | Oklahoma | schools/oklahoma | done 2026-12-22 |
 | South Carolina | schools/southcarolina | done 2026-12-23 |
-| Tennessee | schools/tennessee | todo |
+| Tennessee | schools/tennessee | done 2026-12-23 |
 | Texas | schools/texas | todo |
 | Texas A&M | schools/texasam | todo |
 | Vanderbilt | schools/vanderbilt | todo |
@@ -50,3 +50,4 @@ Build them in this order. Update this table (and add a dated line to the log at 
 - 2026-12-22: Repo made public again and GitHub Pages turned back on (main / root). Sign-in uses Don's personal Google Cloud project sec-campus-maps; privacy.html is the only page without the sign-in.
 - 2026-12-22: Oklahoma built by hand (McCasland Field House volleyball, Lloyd Noble Center basketball, L. Dale Mitchell Park baseball, Love's Field softball (2024, no photos yet), John Crain Field soccer; replay room + rack in Memorial Stadium, room 2030; stadium landmark). 40 photos, 9 by GPS (2023 survey); install photos have no GPS and are pinned at their venue. Left out: a replay screen showing an IP address, a TV showing public figures, an irrelevant lounge. Tips: Google Earth tiles measured 1.533 m/px in the pane today, so 1800d rows need ~0.0037 lat spacing (not 0.0075); close-ups at 500d were 0.165 m/px.
 - 2026-12-23: South Carolina built (Carolina Volleyball Center, Colonial Life Arena basketball (no photos yet), Founders Park baseball, Beckham Field softball, Stone Stadium soccer; Carolina Coliseum landmark; Williams-Brice is 1.3 km south, off the map). 23 photos, 3 by GPS (2023 survey). The building with replay room 163 and RACK-946 is not recorded in Drive: pinned at Carolina Coliseum next to volleyball, to be confirmed. Left out: a volleyball photo showing an IP address, a monitor photo with a person and a posted Wi-Fi notice, a doorway shot of a person, and the volleyball entrance (posted phone numbers). Preview: https://claude.ai/artifact/9sYdSSbMNmRkDx5aJCoAec . Built from Esri imagery. The 2026-12-23 8:37 scheduled run ended in about a minute without building anything.
+- 2026-12-23: Tennessee built (Food City Center at Thompson-Boling Arena for volleyball + basketball as one venue, with the 12 survey volleyball cameras at approximate spots; Lindsey Nelson Stadium baseball; Sherri Parker Lee Stadium softball; Regal Soccer Stadium; capture rack + replay room in the Ray & Lucy Hand Digital Studio at the arena's south-west corner; Neyland Stadium landmark). 46 photos, 26 by GPS. Left out: the volleyball review-station photo (players in the foreground), a camera-view screenshot (app screen), a rack-room desk shot with a handwritten note, a security dome camera, a plain pitch view and one install photo whose venue is unclear. Two softball survey photos have wrong GPS (600 m-2 km off) and are pinned at the stadium. Baseball survey photos predate the stadium rebuild. Imagery: Esri (Nearmap, 24 Oct 2025); Don approved the temporary data/ut_*.bin commits for Tennessee on 2026-12-23 and they were removed in the map commit. Drive folder: "Tennessee" (1mXIuF7V...) with Install Photos and Site Survey Info Collection; the site-survey deck holds room locations. The repo is public; Don confirmed on 2026-12-23 that pushing there is fine. Preview: PREVIEW_LINK
