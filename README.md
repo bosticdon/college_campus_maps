@@ -22,6 +22,7 @@ Hawk-Eye 3D campus maps of the SEC venues where we run replay (baseball, basketb
 | `schools/missouri/` | Missouri 3D map (same layout as UGA) |
 | `schools/tennessee/` | Tennessee 3D map (same layout as UGA) |
 | `schools/texas/` | Texas 3D map (same layout as UGA) |
+| `schools/texasam/` | Texas A&M 3D map (same layout as UGA) |
 | `tools/` | Build scripts and RUNBOOK.md for adding a school |
 | `schools/uga/` | University of Georgia 3D map (`index.html`), ground maps (`g/`), hardware photos (`p/`) and the card preview image |
 | `assets/logo.svg` | Hawk-Eye logo |
