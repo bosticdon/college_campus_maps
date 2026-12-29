@@ -7,8 +7,10 @@ vn = json.load(open(wd + '/venue_names.json'))
 out = [{'n': p['n'], 'venue': p['venue'], 'folder': p['venue'] + '|' + p['folder'], 'place': [vn[p['venue']], p['folder']], 'cap': p['cap'], 't': p['t'], 'gps': 'lat' in p} for p in P]
 json.dump(out, open('/home/claude/scripts/photos_%s.json' % code, 'w'), ensure_ascii=False)
 L = open('/home/claude/scripts/landing.src.html').read()
-old = re.search(r"  \{id:'%s', n:'[^']*', u:'[^']*', c:'[^']*'\},\n" % re.escape(sid), L).group(0)
-ent = old[:-3] + ", live:true, img:'schools/%s/preview.jpg',\n   venues:%s},\n" % (sid, ', '.join("{id:'%s', n:'%s', s:%s}" % (v['id'], v['n'].replace("'", "\\'"), json.dumps(v['s']).replace('"', "'")) for v in V).join(['[', ']']))
+old = re.search(r"  \{id:'%s', n:'[^']*', u:'[^']*', c:'[^']*'\},?\n" % re.escape(sid), L).group(0)
+tail = ',\n' if old.endswith(',\n') else '\n'
+vs = ', '.join("{id:'%s', n:'%s', s:%s}" % (v['id'], v['n'].replace("'", "\\'"), json.dumps(v['s']).replace('"', "'")) for v in V)
+ent = old[:len(old) - len(tail) - 1] + ", live:true, img:'schools/%s/preview.jpg',\n   venues:[%s]}" % (sid, vs) + tail
 L = L.replace(old, ent)
 U = code.upper()
 if '{{PHOTOS_%s}}' % U not in L: L = L.replace('}};\n', '}}, %s: {{PHOTOS_%s}}};\n' % (sid, U), 1) if False else L.replace(', tennessee: {{PHOTOS_TN}}', ', tennessee: {{PHOTOS_TN}}, %s: {{PHOTOS_%s}}' % (sid, U)) if sid=='texas' else L.replace('{{PHOTOS_TX}}', '{{PHOTOS_TX}}, %s: {{PHOTOS_%s}}' % (sid, U)) if sid=='texasam' else L.replace('{{PHOTOS_TA}}', '{{PHOTOS_TA}}, %s: {{PHOTOS_%s}}' % (sid, U))
