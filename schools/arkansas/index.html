@@ -87,7 +87,7 @@ a.chip.back{text-decoration:none;color:var(--ink);border-color:rgba(255,102,0,.5
 <div class="key" aria-label="Map key"><h3>Map key</h3>
 <p><i class="k-v"></i>Hawk-Eye venue</p><p><i class="k-g"></i>Photo, placed by GPS</p><p><i class="k-f"></i>Photo, placed by folder</p>
 <p><i class="k-p">P</i>Visitor parking</p><p><i class="k-l"></i>Landmark building</p><p><i class="k-s"></i>Street</p></div>
-<p class="foot">Streets, building outlines and landmark names come from OpenStreetMap; ground cover, roof colours and venue layouts are traced from Google Earth. Building heights are estimated. Photo pins and headings come from the GPS saved in each photo.</p>
+<p class="foot">Close-up ground imagery streams from Esri World Imagery (Esri, Maxar, Earthstar Geographics). Streets, building outlines and landmark names come from OpenStreetMap; ground cover, roof colours and venue layouts are traced from Google Earth. Building heights are estimated. Photo pins and headings come from the GPS saved in each photo.</p>
 </nav>
 
 <style>
@@ -2884,17 +2884,27 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 document.getElementById('nAll').textContent = PHOTOS.length;
 document.getElementById('nGps').textContent = PHOTOS.filter(p => p.loc === 'gps').length;
 
-/* ---------- tiny WebGL engine ---------- */
+/* ---------- tiny WebGL engine ---------- */ /* engine v2 */
 const cv = document.getElementById('gl');
-const gl = cv.getContext('webgl', {antialias:true, alpha:false});
+const gl = cv.getContext('webgl', {antialias:true, alpha:false, stencil:true});
 const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
 const prog = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return p; };
 const FOG = 'uniform vec3 cam;uniform vec2 fog;varying vec3 wp;float FD(){return smoothstep(fog.x,fog.y,distance(wp,cam));}vec3 F(vec3 c){return mix(c,vec3(.886,.922,.937),FD());}';
 const PM = prog('attribute vec3 p,n,c;attribute float k;uniform mat4 vp;uniform vec3 cam;varying vec3 vn,vc;varying vec3 wp;varying float vk;void main(){gl_Position=vp*vec4(p,1.);vn=n;vc=c;wp=p;vk=k;}',
   'precision highp float;varying vec3 vn,vc;varying float vk;' + FOG + 'float H(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}'
+  + 'uniform vec4 ind,ind2;uniform vec3 dcm;float N(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}'
+  + 'vec3 IND(vec3 col,vec3 n){vec2 d=wp.xz-ind.xy;float ca=ind2.x,sa=ind2.y;vec2 lc=vec2(d.x*ca+d.y*sa,-d.x*sa+d.y*ca);'
+  + 'bool bb=ind2.z<1.5;float hl=bb?14.:9.5,hw=bb?8.:5.,hh=ind.w,dc=distance(wp,cam);bool fl=n.y>.95&&wp.y<.7;'
+  + 'if(fl&&abs(lc.x)<(bb?17.:12.)&&abs(lc.y)<(bb?10.:7.)){if(bb){float pw=.2,pi=floor(lc.y/pw),pj=floor(lc.x/2.4+H(vec2(pi,1.))*3.);col*=mix(1.,(.9+.18*H(vec2(pi,pj)))*(.95+.05*step(.07,fract(lc.y/pw))),1.-smoothstep(40.,160.,dc));}else col*=.97+.06*N(lc*3.);}'
+  + 'else if(!fl&&n.y>.3&&length(d)>(bb?16.:10.)){float s=atan(d.y,d.x)*length(d)/.52,f=fract(s);col*=mix(1.,mix(.68,1.,smoothstep(0.,.12,f)*smoothstep(1.,.88,f)),1.-smoothstep(50.,180.,dc));}'
+  + 'vec3 V=normalize(cam-wp);float df=0.,sp=0.;for(int i=0;i<3;i++)for(int j=0;j<2;j++){vec2 u=vec2((float(i)-1.)*hl*.8,(float(j)*2.-1.)*hw*1.15);'
+  + 'vec3 L=vec3(ind.x+u.x*ca-u.y*sa,hh-1.5,ind.y+u.x*sa+u.y*ca)-wp;float dl=dot(L,L);L=normalize(L);float at=1./(1.+dl/(hh*hh*1.2));df+=max(dot(n,L),0.)*at;if(fl)sp+=pow(max(dot(n,normalize(L+V)),0.),350.)*at;}'
+  + 'df=df/(1.+.35*df);return col*(.36+.08*(n.y*.5+.5)+.42*df)*vec3(1.,.98,.94)+vec3(1.,.96,.88)*sp*(bb?.35:.2);}'
   + 'void main(){vec3 n=normalize(vn);float d=max(dot(n,normalize(vec3(-.45,.8,.35))),0.);float h=.74+.16*(n.y*.5+.5);vec3 col=vc;'
+  + 'if(vk>4.5&&vk<5.5&&n.y>.9&&dcm.z>0.){float r=distance(wp.xz,dcm.xy)/dcm.z;if(H(floor(gl_FragCoord.xy))>smoothstep(.78,.9,r))discard;}'
+  + 'if(vk>2.5&&vk<3.5){float dd=distance(wp,cam);col*=mix(1.,.78+.44*N(wp.xz*1.15+wp.y*.8)*(.6+.4*N(wp.zx*2.6-wp.y*1.4+7.)),1.-smoothstep(150.,600.,dd));}'
   // windows and doors: a grid in world space along each wall, only up close
-  + 'if(vk>.5&&abs(n.y)<.3){float dd=distance(wp,cam);float fade=1.-smoothstep(140.,460.,dd);if(fade>0.){vec2 t=normalize(vec2(-n.z,n.x));float u=dot(wp.xz,t);float y=wp.y;'
+  + 'if(vk>.5&&vk<2.5&&abs(n.y)<.3){float dd=distance(wp,cam);float fade=1.-smoothstep(140.,460.,dd);if(fade>0.){vec2 t=normalize(vec2(-n.z,n.x));float u=dot(wp.xz,t);float y=wp.y;'
   + 'bool house=vk>1.5;float fl=house?3.1:3.7;float sp=house?3.6:2.9;float cu=floor(u/sp),cy=floor(y/fl);float fu=fract(u/sp),fy=fract(y/fl);'
   + 'float w=step(.2,fu)*step(fu,.8)*step(.3,fy)*step(fy,.84)*step(.9,y);'
   + 'float lit=H(vec2(cu,cy));vec3 glass=mix(vec3(.16,.22,.29),vec3(.42,.52,.6),lit*.6);'
@@ -2902,7 +2912,10 @@ const PM = prog('attribute vec3 p,n,c;attribute float k;uniform mat4 vp;uniform 
   + 'if(house&&cy<1.){float door=step(.38,fu)*step(fu,.62)*step(y,2.3)*step(.9,H(vec2(cu,3.)));col=mix(col,vec3(.32,.2,.14),door*fade);}'
   + 'col=mix(col,glass,w*.88*fade);float sill=step(.84,fy)*step(fy,.88)*step(.2,fu)*step(fu,.8)*step(.9,y);col=mix(col,col*1.18+.04,sill*fade);'
   + 'float band=step(fy,.06)*step(fl,y)*(house?0.:1.);col=mix(col,col*.82,band*.6*fade);}}'
-  + 'gl_FragColor=vec4(F(min(col*(h+.22*d),vec3(1.))),1.);}');
+  + 'vec3 sky=mix(vec3(.67,.69,.71),vec3(.80,.84,.90),n.y*.5+.5);float ao=(abs(n.y)<.3&&vk<2.5)?mix(.8,1.,smoothstep(0.,5.,wp.y)):1.;'
+  + 'vec3 lit=col*(sky*ao+vec3(1.,.95,.85)*.3*d);'
+  + 'if(ind.w>0.&&abs(vk-1.)>.5&&wp.y<ind.w+.3){vec2 e=wp.xz-ind.xy;e=vec2(e.x*ind2.x+e.y*ind2.y,-e.x*ind2.y+e.y*ind2.x)/vec2(ind.z,ind2.w);if(pow(abs(e.x),3.)+pow(abs(e.y),3.)<1.)lit=IND(col,n);}'
+  + 'gl_FragColor=vec4(F(min(lit,vec3(1.))),1.);}');
 const PL = prog('attribute vec3 p;attribute vec4 c;uniform mat4 vp;uniform vec3 cam;varying vec4 vc;varying vec3 wp;void main(){gl_Position=vp*vec4(p,1.);vc=c;wp=p;}',
   'precision highp float;varying vec4 vc;' + FOG + 'void main(){gl_FragColor=vec4(F(vc.rgb),vc.a*(1.-FD()));}');
 const PT = prog('attribute vec3 p;attribute vec2 uv;uniform mat4 vp;uniform vec3 cam;varying vec2 vu;varying vec3 wp;void main(){gl_Position=vp*vec4(p,1.);vu=uv;wp=p;}',
@@ -3050,7 +3063,7 @@ const standAuto = (front, fc, o) => { const t = off(front, 3), i = front.length 
   if (Math.hypot(t[i][0]-fc[0], t[i][1]-fc[1]) < Math.hypot(front[i][0]-fc[0], front[i][1]-fc[1])) front = front.slice().reverse(); return stand(front, o); };
 const ARENAS = ['budwalton', 'barnhill'];
 // indoor arena: walls on the OSM footprint, a lift-off roof, a seating bowl and the court, all in groups that swap when the venue is selected
-function arena(id, F, o) { const [cx, cz] = o.c, ca = Math.cos(o.ang), sa = Math.sin(o.ang), h = o.h, L = o.L, Wd = o.W;
+function arena(id, F, o) { { const R = Math.max(...F.map(p => Math.hypot(p[0]-o.c[0], p[1]-o.c[1]))), ex = o.upper ? 2.5 + (o.up || 0) : 0, A = o.bowl1 ? o.bowl1[0] + ex + 2.5 : R*.8, B = o.bowl1 ? o.bowl1[1] + ex + 2.5 : R*.8; (window.ARI = window.ARI || {})[id] = {cx:o.c[0], cz:o.c[1], ca:Math.cos(o.ang), sa:Math.sin(o.ang), h:o.h, bb:o.court === 'bb', A, B}; } const [cx, cz] = o.c, ca = Math.cos(o.ang), sa = Math.sin(o.ang), h = o.h, L = o.L, Wd = o.W;
   const M2 = ([u, v]) => [cx + u*ca - v*sa, cz + u*sa + v*ca], M3 = (u, y, v) => [cx + u*ca - v*sa, y, cz + u*sa + v*ca];
   { let W2 = F.slice(); const ar = W2.reduce((t, p, i) => { const q = W2[(i+1)%W2.length]; return t + p[0]*q[1] - q[0]*p[1]; }, 0); if (ar > 0) W2.reverse();
     MK = 1; for (let i = 0; i < W2.length; i++) { const p = W2[i], q = W2[(i+1)%W2.length]; quad([p[0],0,p[1]], [q[0],0,q[1]], [q[0],h,q[1]], [p[0],h,p[1]], hex(o.wall)); } MK = 0; }
@@ -3187,11 +3200,11 @@ function tracedField(GE, homePx, a, surfPx, wallPx, o) { const [hx, hz] = GE(hom
 (() => { const [x, z] = toXZ(36.06153, -94.17862); V.replay.x = x; V.replay.z = z; })();
 // soft ground shadow: footprint swept away from the light (opaque, slightly darker than the ground)
 const SHC = hex('#a9bf8c'), SX = .42, SZ = -.32;
-function shadow(F, h, y = .04) { const S = F.map(([x, z]) => [x + SX*h, z + SZ*h]);
+function shadow(F, h, y = .04) { const M0 = M; grp('shadow'); const S = F.map(([x, z]) => [x + SX*h, z + SZ*h]);
   for (let i = 0; i < F.length; i++) { const a = F[i], b = F[(i+1)%F.length], c = S[(i+1)%F.length], d = S[i];
     const T = [[a[0],y,a[1]], [b[0],y,b[1]], [c[0],y,c[1]], [d[0],y,d[1]]]; const up = (p, q, r) => { const u = [q[0]-p[0], q[2]-p[2]], w = [r[0]-p[0], r[2]-p[2]]; return u[1]*w[0] - u[0]*w[1] >= 0; };
     up(T[0], T[1], T[2]) ? tri(T[0], T[1], T[2], SHC) : tri(T[0], T[2], T[1], SHC); up(T[0], T[2], T[3]) ? tri(T[0], T[2], T[3], SHC) : tri(T[0], T[3], T[2], SHC); }
-  cap(S, y, SHC); }
+  cap(S, y, SHC); M = M0; }
 // every other campus building: extruded county footprint, height estimated from floor area
 { let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
   for (const F of FOOT.list) { const A = areaOf(F); if (A < 20) continue; { const [qx, qz] = centroid(F); if (REPL.some(P => PIN(qx, qz, P))) continue; }
@@ -3202,6 +3215,7 @@ function shadow(F, h, y = .04) { const S = F.map(([x, z]) => [x + SX*h, z + SZ*h
     cap(F, h, top); loop(F, h+.15, [.1,.1,.1,.16]); if (A > 60) shadow(F, h);
     if (A > 900 && h > 10) for (let k = 0; k < Math.min(4, A/900); k++) { const [qx, qz] = centroid(F), ox = (rnd()-.5)*Math.sqrt(A)*.4, oz = (rnd()-.5)*Math.sqrt(A)*.4; if (PIN(qx+ox, qz+oz, F)) prism(rect(2.5 + rnd()*3, 2 + rnd()*2).map(([a, b]) => [qx+ox+a, qz+oz+b]), h, h + 1.4, hex('#9fa3a6'), hex('#b8bcbf')); } } }
 // streets: flat ribbons with a soft centre line
+MK = 5;
 for (const st of STREETS) { const pts = st.p.map(([lo, la]) => toXZ(la, lo)), hw = st.m ? 7 : 5, col = st.m ? hex('#76767a') : hex('#8b8b8e');
   st.xz = pts;
   for (let i = 0; i < pts.length-1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i+1], dx = x1-x0, dz = z1-z0, l = Math.hypot(dx, dz) || 1, nx = -dz/l*hw, nz = dx/l*hw;
@@ -3247,6 +3261,7 @@ for (const o of OSM_L) { const P = o.p.map(([lo, la]) => toXZ(la, lo)); if (P.le
   if (EXC.some(e => e.c ? Math.hypot(qx-e.c[0], qz-e.c[1]) < e.r : PIN(qx, qz, e.p))) continue;
   const col = o.k === 'track' ? '#b8473b' : o.s === 'tennis' ? '#3d7a5c' : o.s === 'basketball' ? '#4a6fa5' : '#79ad63';
   prism(P, 0, .22, hex(col)); loop(P, .3, [1,1,1,.7]); }
+MK = 0;
 // trees: scattered on open ground, kept off buildings, streets, fields and courts
 { let seed = 11; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
   const boxes = FOOT.list.map(F => { const xs = F.map(p=>p[0]), zs = F.map(p=>p[1]); return [Math.min(...xs)-4, Math.max(...xs)+4, Math.min(...zs)-4, Math.max(...zs)+4, F]; });
@@ -3258,13 +3273,20 @@ for (const o of OSM_L) { const P = o.p.map(([lo, la]) => toXZ(la, lo)); if (P.le
   const regions = [[...toXZ(33.9532, -83.3850), ...toXZ(33.9375, -83.3693)], [...toXZ(33.9135, -83.3840), ...toXZ(33.9090, -83.3770)]];
   const greens = ['#3f8a3e','#4f9a45','#2f7a38','#5ea64c','#6aae55'].map(hex), pine = hex('#28663a'), trunk = hex('#7a6248');
   const TONES = [['#3f7a45','#2f6a3b'], ['#4f8f4c','#3f7e40'], ['#6aa55a','#5a944c'], ['#7d8f46','#6b7d3a'], ['#c9a43a','#b48f2c'], ['#cf7a35','#b8652a'], ['#9c5137','#88442d']].map(p => p.map(hex));
-  const tree = (x, z, kind, s, lite, tone) => { const g = tone != null ? TONES[tone][rnd() < .5 ? 0 : 1] : greens[Math.floor(rnd()*greens.length)];
-    if (!lite) prism(rect(.7*s, .7*s).map(p => [x+p[0], z+p[1]]), 0, 3*s, trunk); else prism([[x+.45*s, z], [x-.25*s, z+.4*s], [x-.25*s, z-.4*s]], 0, 2.9*s, trunk);
-    const N = 6, ring = r => Array.from({length:N}, (_, i) => { const t = i/N*Math.PI*2 + rnd()*.3; return [x + Math.cos(t)*r, z + Math.sin(t)*r]; });
-    if (kind) { const R0 = ring(3.4*s), top = [x, 13*s, z]; R0.forEach((p, i) => { const q = R0[(i+1)%N]; tri([p[0],2.2*s,p[1]], top, [q[0],2.2*s,q[1]], pine); }); }
-    else { const R0 = ring(4.2*s), y0 = 6*s, topY = 10.5*s, botY = 2.4*s; R0.forEach((p, i) => { const q = R0[(i+1)%N];
-      tri([p[0],y0,p[1]], [x,topY,z], [q[0],y0,q[1]], g); tri([q[0],y0,q[1]], [x,botY,z], [p[0],y0,p[1]], g.map(c => c*.85)); }); }
-    if (!lite) { const sh = ring(3.6*s).map(([a, b]) => [a + SX*6*s, b + SZ*6*s]); cap(sh, .035, SHC); } };
+  const tree = (x, z, kind, s, lite, tone) => { const mk0 = MK, g0 = tone != null ? TONES[tone][rnd() < .5 ? 0 : 1] : greens[Math.floor(rnd()*greens.length)], g = g0.map(c => c*(.9 + rnd()*.2)), tc = trunk.map(c => c*(.85 + rnd()*.25));
+    const rg = (N, r, cx, cz) => Array.from({length:N}, (_, i) => { const t = i/N*Math.PI*2 + rnd()*.3; return [cx + Math.cos(t)*r*(.88 + rnd()*.24), cz + Math.sin(t)*r*(.88 + rnd()*.24)]; });
+    const cone = (r, yb, yt, col) => { const R = rg(7, r, x, z), top = [x + (rnd()-.5)*.4*s, yt, z + (rnd()-.5)*.4*s]; R.forEach((p, i) => { const q = R[(i+1)%7]; tri([p[0],yb,p[1]], top, [q[0],yb,q[1]], col); tri([q[0],yb,q[1]], [x,yb + .6*s,z], [p[0],yb,p[1]], col.map(c => c*.62)); }); };
+    const lobe = (cx, cy, cz, rx, ry, col) => { const S = 7, PH = [-1.5708, -.45, .55, 1.5708], rot = rnd()*6.283;
+      const P = PH.map(ph => Array.from({length:S}, (_, i) => { const t = rot + i/S*6.2832, w = 1 + (rnd() - .5)*.3; return [cx + Math.cos(t)*Math.cos(ph)*rx*w, cy + Math.sin(ph)*ry*(1 + (rnd() - .5)*.15), cz + Math.sin(t)*Math.cos(ph)*rx*w]; }));
+      for (let r = 0; r < PH.length - 1; r++) { const sh = [.66, .92, 1.12][r], cc = col.map(v => Math.min(1, v*sh*(.95 + rnd()*.1)));
+        for (let i = 0; i < S; i++) { const j = (i+1)%S, a = P[r][i], b = P[r][j], c = P[r+1][j], d = P[r+1][i]; if (r < PH.length - 2) tri(a, d, c, cc); if (r > 0) tri(a, c, b, cc); } } };
+    if (lite) { prism([[x+.45*s, z], [x-.25*s, z+.4*s], [x-.25*s, z-.4*s]], 0, 2.9*s, tc); MK = 3;
+      if (kind) cone(3.4*s, 2.2*s, 13*s, pine); else lobe(x, 7*s, z, 4.3*s, 3.6*s, g); MK = mk0; { const M0 = M; grp('shadow'); cap(rg(7, 4*s, x + SX*6.5*s, z + SZ*6.5*s), .035, SHC); M = M0; } return; }
+    prism(rg(5, .38*s, x, z), 0, (kind ? 3 : 4.6)*s, tc); MK = 3;
+    if (kind) { const pc = pine.map(c => c*(.88 + rnd()*.22)); cone(3.8*s, 2*s, 8.2*s, pc); cone(3*s, 5*s, 11*s, pc.map(c => c*1.05)); cone(2.1*s, 8*s, 14*s, pc.map(c => c*1.1)); }
+    else { lobe(x, 7.4*s, z, 3.6*s, 3.1*s, g); const nl = 2 + (rnd() < .6 ? 1 : 0) + (rnd() < .3 ? 1 : 0);
+      for (let i = 0; i < nl; i++) { const t = rnd()*6.283, r = (1.6 + rnd()*.9)*s; lobe(x + Math.cos(t)*r, (5.8 + rnd()*2.8)*s, z + Math.sin(t)*r, (2.4 + rnd()*.8)*s, (2 + rnd()*.6)*s, g.map(c => c*(.9 + rnd()*.18))); } }
+    MK = mk0; { const M0 = M; grp('shadow'); cap(rg(9, 4.1*s, x + SX*6.5*s, z + SZ*6.5*s), .035, SHC); M = M0; } };
   // trees stand where Google Earth shows tree canopy (4 m cells), roughly one every 10 m
   for (const lc of LC) { const raw = atob(lc.bits), [x0, z0, x1, z1] = lc.bb, cw = (x1-x0)/lc.mw, ch = (z1-z0)/lc.mh;
     const on = (x, z) => { const i = Math.floor((x-x0)/cw), j = Math.floor((z-z0)/ch); if (i < 0 || j < 0 || i >= lc.mw || j >= lc.mh) return false; const k = j*lc.mw + i; return (raw.charCodeAt(k >> 3) >> (7 - (k & 7))) & 1; };
@@ -3305,6 +3327,46 @@ const GROUND = (() => { const mk = (x0, z0, x1, z1) => { const b = gl.createBuff
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); dirty = true; }; im.src = lc.img; }
   return L; })();
 const attr = (pr, name, b, size) => { const loc = gl.getAttribLocation(pr, name); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); return loc; };
+// sharper ground: Esri World Imagery tiles (z17-z19) streamed around the camera and faded in over the baked aerial
+const PD = prog('attribute vec3 p;attribute vec2 uv;uniform mat4 vp;uniform vec3 cam;varying vec2 vu;varying vec3 wp;void main(){gl_Position=vp*vec4(p,1.);vu=uv;wp=p;}',
+  'precision highp float;varying vec2 vu;uniform sampler2D tx;uniform vec3 dc;' + FOG + 'void main(){vec3 c=texture2D(tx,vu).rgb;float a=1.-smoothstep(dc.z*.7,dc.z,distance(wp.xz,dc.xy));gl_FragColor=vec4(F(c),a);}');
+const DT = new Map(); let DTq = 0, DTn = 0;
+function dtile(z, x, y, fetchIt) { const k = z + '/' + x + '/' + y; let t = DT.get(k); if (t) { t.u = DTn; return t; } if (!fetchIt || DTq >= 8) return null;
+  const n = 2**z, la = Y => Math.atan(Math.sinh(Math.PI*(1 - 2*Y/n)))*180/Math.PI, lo = X => X/n*360 - 180;
+  const [x0, z0] = toXZ(la(y), lo(x)), [x1, z1] = toXZ(la(y+1), lo(x+1));
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([x0,0,z0, x1,0,z0, x1,0,z1, x0,0,z0, x1,0,z1, x0,0,z1]), gl.STATIC_DRAW);
+  t = {u: DTn, ok: false, b}; DT.set(k, t); DTq++;
+  const im = new Image(); im.crossOrigin = 'anonymous';
+  im.onload = () => { DTq--; t.t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); t.ok = true; dirty = true; };
+  im.onerror = () => { DTq--; t.bad = true; };
+  im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x; return t; }
+const DUV = (() => { const u = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, u); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0, 1,0, 1,1, 0,0, 1,1, 0,1]), gl.STATIC_DRAW); return u; })();
+let DCM = [0,0,0];
+function drawDetail(fog) { DTn++; DCM = [0,0,0];
+  const c = walk ? [walk.x, walk.z] : [cam.tx, cam.tz], d = walk ? 80 : cam.dist;
+  const z = d < 260 ? 19 : d < 900 ? 18 : d < 2000 ? 17 : 0; if (!z) return; let loaded = 0, want = 0;
+  const lat = LAT0 - c[1]/KZ, lon = LON0 + c[0]/KX, tm = 40075016*Math.cos(lat*Math.PI/180)/2**z;
+  gl.useProgram(PD); gl.uniformMatrix4fv(gl.getUniformLocation(PD,'vp'), false, VP); gl.uniform3fv(gl.getUniformLocation(PD,'cam'), eye); gl.uniform2fv(gl.getUniformLocation(PD,'fog'), fog);
+  gl.uniform1i(gl.getUniformLocation(PD,'tx'), 0); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  for (const zz of [z - 1, z]) { if (zz < 17) continue; const n = 2**zz, R = walk ? 300 : Math.min(d*1.15, zz === 19 ? 240 : zz === 18 ? 700 : 1500)*(zz < z ? 1.5 : 1), tmz = tm*2**(z - zz);
+    gl.uniform3fv(gl.getUniformLocation(PD,'dc'), [c[0], c[1], R]);
+    const X = (lon + 180)/360*n, Y = (1 - Math.log(Math.tan(lat*Math.PI/180) + 1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n, r = Math.min(7, Math.ceil(R/tmz));
+    for (let x = Math.floor(X) - r; x <= Math.floor(X) + r; x++) for (let y = Math.floor(Y) - r; y <= Math.floor(Y) + r; y++) {
+      const t = dtile(zz, x, y, zz === z); if (zz === z) want++; if (!t || !t.ok) continue; if (zz === z) loaded++;
+      gl.bindTexture(gl.TEXTURE_2D, t.t); const a = [attr(PD,'p',t.b,3), attr(PD,'uv',DUV,2)]; gl.drawArrays(gl.TRIANGLES, 0, 6); a.forEach(l => gl.disableVertexAttribArray(l)); } }
+  gl.disable(gl.BLEND); if (want && loaded/want > .6) DCM = [c[0], c[1], walk ? 300 : Math.min(d*1.15, z === 19 ? 240 : z === 18 ? 700 : 1500)];
+  if (DT.size > 420) { const old = [...DT.entries()].sort((a, b) => a[1].u - b[1].u).slice(0, DT.size - 320); for (const [k, t] of old) { if (!t.ok && !t.bad) continue; if (t.t) gl.deleteTexture(t.t); gl.deleteBuffer(t.b); DT.delete(k); } } }
+
+// soft shadows: one translucent pass, stencil keeps overlapping shadows from doubling up
+const PS = prog('attribute vec3 p;uniform mat4 vp;uniform vec3 cam;varying vec3 wp;void main(){gl_Position=vp*vec4(p,1.);wp=p;}',
+  'precision highp float;' + FOG + 'void main(){gl_FragColor=vec4(.02,.04,.07,.34*(1.-FD()));}');
+function drawShadows(fog) { const m = meshes.shadow; if (!m) return;
+  gl.useProgram(PS); gl.uniformMatrix4fv(gl.getUniformLocation(PS,'vp'), false, VP); gl.uniform3fv(gl.getUniformLocation(PS,'cam'), eye); gl.uniform2fv(gl.getUniformLocation(PS,'fog'), fog);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.clear(gl.STENCIL_BUFFER_BIT); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);
+  const a = attr(PS,'p',m.p,3); gl.drawArrays(gl.TRIANGLES, 0, m.count); gl.disableVertexAttribArray(a); gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND); }
+
 
 /* ---------- camera ---------- */
 const cam = {tx:0, tz:0, ty:0, dist:3600, yaw:.32, pitch:.9};
@@ -3353,8 +3415,10 @@ function frame() {
   gl.useProgram(PT); gl.uniformMatrix4fv(gl.getUniformLocation(PT,'vp'), false, VP); gl.uniform3fv(gl.getUniformLocation(PT,'cam'), eye); gl.uniform2fv(gl.getUniformLocation(PT,'fog'), fog);
   gl.depthMask(false); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(gl.getUniformLocation(PT,'tx'), 0);
   for (const o of GROUND) { gl.bindTexture(gl.TEXTURE_2D, o.t); const a3 = [attr(PT,'p',o.b,3), attr(PT,'uv',o.u,2)]; gl.drawArrays(gl.TRIANGLES, 0, 6); a3.forEach(l => gl.disableVertexAttribArray(l)); }
+  drawDetail(fog); drawShadows(fog); gl.useProgram(PM);
   gl.depthMask(true);
   gl.useProgram(PM); gl.uniformMatrix4fv(gl.getUniformLocation(PM,'vp'), false, VP); gl.uniform3fv(gl.getUniformLocation(PM,'cam'), eye); gl.uniform2fv(gl.getUniformLocation(PM,'fog'), fog);
+  { const A = window.ARI || {}, a = A[typeof cut === 'string' ? cut : (cut ? Object.keys(A)[0] : '')]; gl.uniform4fv(gl.getUniformLocation(PM,'ind'), a ? [a.cx, a.cz, a.A, a.h] : [0,0,0,0]); gl.uniform4fv(gl.getUniformLocation(PM,'ind2'), a ? [a.ca, a.sa, (a.bb || (typeof court !== 'undefined' && court === 'bb')) ? 1 : 2, a.B] : [1,0,0,1]);  gl.uniform3fv(gl.getUniformLocation(PM,'dcm'), DCM); }
   for (const k of on()) { const m = meshes[k]; if (!m) continue; const a1 = [attr(PM,'p',m.p,3), attr(PM,'n',m.n,3), attr(PM,'c',m.c,3), attr(PM,'k',m.k,1)]; gl.drawArrays(gl.TRIANGLES, 0, m.count); a1.forEach(l => gl.disableVertexAttribArray(l)); }
   gl.useProgram(PL); gl.uniformMatrix4fv(gl.getUniformLocation(PL,'vp'), false, VP); gl.uniform3fv(gl.getUniformLocation(PL,'cam'), eye); gl.uniform2fv(gl.getUniformLocation(PL,'fog'), fog);
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
